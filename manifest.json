@@ -1,0 +1,11 @@
+{
+    "name": "MemeClash",
+    "description": "Meme Battle Arena — $CHAD vs $GIGA battle in 24-hour rounds on BEAM DEX",
+    "url": "localapp/app/index.html",
+    "icon": "localapp/app/appicon.png",
+    "guid": "b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9",
+    "major": 0,
+    "version": "1.0.0",
+    "api_version": "7.3",
+    "min_api_version": "7.3"
+}

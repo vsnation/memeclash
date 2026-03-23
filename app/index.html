@@ -1,0 +1,4226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemeClash</title>
+    <script src="BeamDappConnector.js"></script>
+    <style>
+/* =============================================================================
+   MemeClash v3 — PIXEL ART RETRO GAME EDITION
+   Each section = a different game level. Press Start 2P headings.
+   All backgrounds CSS-only (gradients, box-shadows, pseudo-elements).
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ===== LightWallet Base Variables (inherited in wallet context) ===== */
+:root {
+    /* Core Colors (from LightWallet variables.css) */
+    --void: #050a0f;
+    --void-light: #0a1019;
+    --void-lighter: #0f1923;
+    --beam-cyan: #25c2a0;
+    --beam-cyan-dim: rgba(37, 194, 160, 0.15);
+    --beam-cyan-glow: rgba(37, 194, 160, 0.4);
+    --beam-pink: #da70d6;
+    --beam-pink-dim: rgba(218, 112, 214, 0.15);
+    --accent-primary: #25c2a0;
+    --accent-secondary: #00d4ff;
+
+    /* Status Colors */
+    --success: #10b981;
+    --success-dim: rgba(16, 185, 129, 0.15);
+    --warning: #f59e0b;
+    --warning-dim: rgba(245, 158, 11, 0.15);
+    --warning-color: #f59e0b;
+    --error: #ef4444;
+    --error-dim: rgba(239, 68, 68, 0.15);
+    --info: #3b82f6;
+
+    /* Text Colors */
+    --text-primary: #f0f4f8;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    /* Fonts */
+    --font-primary: 'Outfit', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Glass Effects */
+    --glass: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --glass-hover: rgba(255, 255, 255, 0.06);
+
+    /* Shadows */
+    --shadow-glow: 0 0 40px rgba(37, 194, 160, 0.15);
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+    /* Border Radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.2s ease;
+    --transition-slow: 0.3s ease;
+
+    /* ===== MemeClash Team Colors & Pixel Palette ===== */
+    --chad-color: #25c2a0;
+    --chad-bright: #00ffcc;
+    --chad-glow: rgba(37, 194, 160, 0.35);
+    --chad-glow-strong: rgba(37, 194, 160, 0.6);
+    --chad-bg: rgba(37, 194, 160, 0.08);
+    --giga-color: #a855f7;
+    --giga-bright: #d4a0ff;
+    --giga-glow: rgba(168, 85, 247, 0.35);
+    --giga-glow-strong: rgba(168, 85, 247, 0.6);
+    --giga-bg: rgba(168, 85, 247, 0.08);
+    --mc-bg-dark: #060a12;
+    --mc-bg-card: #0d1320;
+    --mc-bg-card-hover: #111827;
+    --mc-border: rgba(255, 255, 255, 0.06);
+    --mc-gold: #f59e0b;
+    --mc-gold-glow: rgba(245, 158, 11, 0.3);
+    /* Pixel palette extras */
+    --pixel-shadow: #000000;
+    --pixel-highlight: rgba(255, 255, 255, 0.15);
+    --pixel-font: 'Press Start 2P', monospace;
+    --pixel-border-light: rgba(255, 255, 255, 0.12);
+    --pixel-border-dark: rgba(0, 0, 0, 0.6);
+}
+
+/* ===== LightWallet Base Styles ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+    font-family: var(--font-primary);
+    background: var(--void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+::-webkit-scrollbar { width: 0; height: 0; display: none; }
+* { scrollbar-width: none; -ms-overflow-style: none; }
+::selection { background: var(--beam-cyan-dim); color: var(--text-primary); }
+a { color: var(--beam-cyan); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { color: var(--text-primary); }
+
+/* ===== Global Pixel Rendering ===== */
+img, .mc-team-avatar img {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+/* ===== Pixel Border Mixin (via box-shadow) ===== */
+/* Use class .pixel-card or apply directly */
+
+/* ===================================================================
+   KEYFRAME ANIMATIONS — Floating elements, twinkling, particles
+   =================================================================== */
+
+/* --- Stars twinkling (Space level) --- */
+@keyframes mc-twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+@keyframes mc-twinkle-alt {
+    0%, 100% { opacity: 0.6; }
+    40% { opacity: 0.1; }
+    80% { opacity: 0.9; }
+}
+
+/* --- Floating pixel coins --- */
+@keyframes mc-float-coin {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+    25% { transform: translateY(-18px) rotate(4deg); opacity: 0.9; }
+    50% { transform: translateY(-30px) rotate(0deg); opacity: 0.7; }
+    75% { transform: translateY(-18px) rotate(-4deg); opacity: 0.9; }
+    100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+}
+
+@keyframes mc-float-gem {
+    0% { transform: translateY(0px) scale(1); opacity: 0.5; }
+    50% { transform: translateY(-22px) scale(1.1); opacity: 0.85; }
+    100% { transform: translateY(0px) scale(1); opacity: 0.5; }
+}
+
+/* --- Bubbles floating up (Underwater level) --- */
+@keyframes mc-bubble-rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.5; }
+    40% { transform: translateY(-40px) scale(1.15); opacity: 0.7; }
+    100% { transform: translateY(-90px) scale(0.6); opacity: 0; }
+}
+
+@keyframes mc-bubble-rise-2 {
+    0% { transform: translateY(0) scale(0.8); opacity: 0.4; }
+    50% { transform: translateY(-55px) scale(1); opacity: 0.6; }
+    100% { transform: translateY(-110px) scale(0.4); opacity: 0; }
+}
+
+/* --- Pixel fish swimming (Underwater) --- */
+@keyframes mc-fish-swim {
+    0% { transform: translateX(-30px) scaleX(1); }
+    48% { transform: translateX(calc(100% + 30px)) scaleX(1); }
+    50% { transform: translateX(calc(100% + 30px)) scaleX(-1); }
+    98% { transform: translateX(-30px) scaleX(-1); }
+    100% { transform: translateX(-30px) scaleX(1); }
+}
+
+/* --- Torch flicker (Stadium & Castle) --- */
+@keyframes mc-torch-flicker {
+    0%, 100% { opacity: 0.7; text-shadow: 0 0 6px #f59e0b, 0 0 12px #f97316; }
+    25% { opacity: 0.9; text-shadow: 0 0 8px #fbbf24, 0 0 16px #f59e0b; }
+    50% { opacity: 0.6; text-shadow: 0 0 5px #f97316, 0 0 10px #ea580c; }
+    75% { opacity: 1; text-shadow: 0 0 10px #fbbf24, 0 0 20px #f59e0b; }
+}
+
+/* --- Floating leaf (Forest level) --- */
+@keyframes mc-leaf-fall {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+    25% { transform: translate(12px, -15px) rotate(20deg); opacity: 0.8; }
+    50% { transform: translate(-8px, -28px) rotate(-10deg); opacity: 0.5; }
+    75% { transform: translate(15px, -10px) rotate(15deg); opacity: 0.7; }
+    100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+}
+
+/* --- Ember particles (Lava level) --- */
+@keyframes mc-ember-rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    50% { transform: translateY(-35px) scale(0.7); opacity: 0.5; }
+    100% { transform: translateY(-70px) scale(0.3); opacity: 0; }
+}
+
+@keyframes mc-ember-glow {
+    0%, 100% { background: #ef4444; box-shadow: 0 0 4px #ef4444; }
+    50% { background: #fbbf24; box-shadow: 0 0 8px #f59e0b; }
+}
+
+/* --- VS pulse (retro game blink) --- */
+@keyframes mc-vs-pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* --- CRT scanline scroll --- */
+@keyframes mc-scanline {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(4px); }
+}
+
+/* --- Pixel avatar pulse glow --- */
+@keyframes mc-avatar-pulse {
+    0%, 100% { box-shadow: 0 0 8px var(--glow-color), inset 0 0 4px var(--glow-color); }
+    50% { box-shadow: 0 0 18px var(--glow-color), 0 0 30px var(--glow-color), inset 0 0 8px var(--glow-color); }
+}
+
+/* --- Generic spin --- */
+@keyframes mc-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes mcSpinLoader {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes mcPulseText {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* ========== Container ========== */
+
+.mc-container {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+}
+
+/* ========== Page Header ========== */
+
+.mc-page-header {
+    text-align: center;
+    padding: 24px 0 8px;
+}
+
+.mc-title {
+    font-family: var(--pixel-font);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--chad-color) 0%, #fff 40%, #fff 60%, var(--giga-color) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    line-height: 1.5;
+}
+
+.mc-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+}
+
+/* ====================================================================
+   LEVEL 1: SPACE / ASTEROID THEME — .mc-arena
+   Deep starfield, twinkling CSS stars, subtle asteroid shapes
+   ==================================================================== */
+
+.mc-arena {
+    position: relative;
+    background:
+        radial-gradient(1px 1px at 12% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 28% 68%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 22%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 62% 85%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 78% 38%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 88% 72%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 48%, rgba(37,194,160,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 52%, rgba(168,85,247,0.5) 0%, transparent 100%),
+        radial-gradient(2px 2px at 55% 12%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(2px 2px at 20% 90%, rgba(255,255,255,0.25) 0%, transparent 100%),
+        radial-gradient(1px 1px at 92% 18%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 5% 55%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        linear-gradient(180deg, #020510 0%, #0a0e1a 40%, #0d1328 100%);
+    border-radius: 4px;
+    padding: 32px 24px 28px;
+    margin-bottom: 24px;
+    border: none;
+    overflow: hidden;
+    /* Pixel border */
+    box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,0.06),
+        0 2px 0 0 var(--pixel-shadow),
+        2px 0 0 0 var(--pixel-shadow),
+        0 -2px 0 0 var(--pixel-border-light),
+        -2px 0 0 0 var(--pixel-border-light);
+}
+
+/* CRT Scanline overlay */
+.mc-arena::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.08) 2px,
+        rgba(0, 0, 0, 0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 2;
+    animation: mc-scanline 0.15s steps(1) infinite;
+}
+
+/* Floating pixel asteroid (right side) */
+.mc-arena::after {
+    content: '';
+    position: absolute;
+    top: 20%;
+    right: 8%;
+    width: 12px;
+    height: 10px;
+    background: #4a4a4a;
+    box-shadow:
+        2px 0 0 #4a4a4a,
+        4px 0 0 #5a5a5a,
+        0 2px 0 #5a5a5a,
+        2px 2px 0 #6a6a6a,
+        4px 2px 0 #5a5a5a,
+        6px 2px 0 #4a4a4a,
+        -2px 2px 0 #3a3a3a,
+        0 4px 0 #4a4a4a,
+        2px 4px 0 #5a5a5a,
+        4px 4px 0 #3a3a3a;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+    animation: mc-float-gem 8s ease-in-out infinite;
+}
+
+/* Round info header */
+.mc-round-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 3;
+}
+.mc-round-header > * + * { margin-left: 16px; }
+
+.mc-round-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 2px;
+    padding: 6px 16px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.5),
+        inset 1px 1px 0 rgba(255,255,255,0.08);
+}
+.mc-round-badge > * + * { margin-left: 6px; }
+
+.mc-round-badge .round-num {
+    color: var(--text-primary);
+    font-family: var(--pixel-font);
+}
+
+.mc-timer-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(37, 194, 160, 0.1);
+    border: none;
+    border-radius: 2px;
+    padding: 6px 16px;
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--chad-color);
+    line-height: 1.6;
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.4),
+        inset 1px 1px 0 rgba(37,194,160,0.15);
+}
+.mc-timer-badge > * + * { margin-left: 6px; }
+
+.mc-timer-badge.expired {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--mc-gold);
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.4),
+        inset 1px 1px 0 rgba(245,158,11,0.15);
+}
+
+.mc-phase-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+}
+.mc-phase-pill > * + * { margin-left: 4px; }
+
+.mc-phase-pill.active { background: rgba(37,194,160,0.12); color: var(--chad-color); }
+.mc-phase-pill.needs_end_snapshot,
+.mc-phase-pill.needs_snapshots { background: rgba(245,158,11,0.12); color: var(--mc-gold); }
+.mc-phase-pill.ready_for_checkpoint { background: rgba(59,130,246,0.12); color: var(--info); }
+.mc-phase-pill.finalized { background: rgba(100,116,139,0.12); color: var(--text-muted); }
+
+/* ========== Battle Layout (3-column: CHAD | VS | GIGA) ========== */
+
+.mc-battle {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-gap: 24px;
+    align-items: center;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 3;
+}
+
+/* Team card — pixel border */
+.mc-team-card {
+    text-align: center;
+    padding: 24px 16px;
+    border-radius: 2px;
+    border: none;
+    transition: all 0.4s ease;
+    position: relative;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.06),
+        0 2px 0 0 var(--pixel-shadow),
+        2px 0 0 0 var(--pixel-shadow);
+}
+
+.mc-team-card.chad {
+    background: linear-gradient(180deg, rgba(37,194,160,0.08) 0%, rgba(0,0,0,0.3) 100%);
+}
+
+.mc-team-card.giga {
+    background: linear-gradient(180deg, rgba(168,85,247,0.08) 0%, rgba(0,0,0,0.3) 100%);
+}
+
+.mc-team-card.winner.chad {
+    box-shadow:
+        0 0 20px var(--chad-glow),
+        0 0 40px rgba(37,194,160,0.15),
+        inset -2px -2px 0 rgba(37,194,160,0.3),
+        inset 2px 2px 0 rgba(37,194,160,0.15);
+}
+
+.mc-team-card.winner.giga {
+    box-shadow:
+        0 0 20px var(--giga-glow),
+        0 0 40px rgba(168,85,247,0.15),
+        inset -2px -2px 0 rgba(168,85,247,0.3),
+        inset 2px 2px 0 rgba(168,85,247,0.15);
+}
+
+/* Avatar — Pixel-art circular frame with pulsing glow */
+.mc-team-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 4px;
+    margin: 0 auto 14px;
+    overflow: hidden;
+    border: 3px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.mc-team-avatar.chad {
+    --glow-color: var(--chad-glow);
+    border-color: var(--chad-color);
+    box-shadow:
+        0 0 12px var(--chad-glow),
+        inset 0 0 6px var(--chad-glow),
+        0 2px 0 0 rgba(0,0,0,0.5),
+        2px 0 0 0 rgba(0,0,0,0.4);
+    animation: mc-avatar-pulse 3s ease-in-out infinite;
+}
+
+.mc-team-avatar.giga {
+    --glow-color: var(--giga-glow);
+    border-color: var(--giga-color);
+    box-shadow:
+        0 0 12px var(--giga-glow),
+        inset 0 0 6px var(--giga-glow),
+        0 2px 0 0 rgba(0,0,0,0.5),
+        2px 0 0 0 rgba(0,0,0,0.4);
+    animation: mc-avatar-pulse 3s ease-in-out infinite 1.5s;
+}
+
+.mc-team-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+    background: var(--mc-bg-dark);
+    image-rendering: pixelated;
+}
+
+/* Team name — pixel font */
+.mc-team-name {
+    font-family: var(--pixel-font);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.mc-team-name.chad {
+    color: var(--chad-color);
+    text-shadow: 0 0 12px var(--chad-glow), 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.mc-team-name.giga {
+    color: var(--giga-color);
+    text-shadow: 0 0 12px var(--giga-glow), 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+/* Treasury display */
+.mc-team-treasury {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+}
+
+.mc-team-treasury .value {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 4px;
+}
+
+/* Pool reserve display */
+.mc-team-pool {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px solid rgba(255,255,255,0.04);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.mc-team-pool .pool-value {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* VS divider — retro blink */
+.mc-vs-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.mc-vs-divider > * + * { margin-top: 8px; }
+
+.mc-vs-text {
+    font-family: var(--pixel-font);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--mc-gold);
+    text-shadow: 0 0 20px var(--mc-gold-glow), 2px 2px 0 rgba(0,0,0,0.8);
+    letter-spacing: 2px;
+    animation: mc-vs-pulse 2s ease-in-out infinite;
+}
+
+.mc-vs-swords {
+    font-size: 20px;
+    opacity: 0.5;
+}
+
+/* ====================================================================
+   HEALTH / POWER BAR — Segmented pixel blocks
+   ==================================================================== */
+
+.mc-power-bar-section {
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 3;
+}
+
+.mc-power-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+}
+
+.mc-power-labels .chad-label { color: var(--chad-color); }
+.mc-power-labels .giga-label { color: var(--giga-color); }
+
+.mc-power-bar {
+    height: 28px;
+    background: #0a0a0a;
+    border-radius: 2px;
+    overflow: hidden;
+    display: flex;
+    border: none;
+    position: relative;
+    box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,0.06),
+        inset -2px -2px 0 rgba(0,0,0,0.6),
+        inset 2px 2px 0 rgba(255,255,255,0.04),
+        0 2px 0 0 #000,
+        2px 0 0 0 #000;
+}
+
+.mc-power-fill {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    color: #fff;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 40px;
+    position: relative;
+    line-height: 1.6;
+}
+
+/* Segmented pixel block effect on health bars */
+.mc-power-fill.chad {
+    background:
+        repeating-linear-gradient(
+            90deg,
+            var(--chad-color) 0px,
+            var(--chad-color) 8px,
+            rgba(0,0,0,0.3) 8px,
+            rgba(0,0,0,0.3) 10px
+        );
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.15);
+}
+
+.mc-power-fill.giga {
+    background:
+        repeating-linear-gradient(
+            90deg,
+            var(--giga-color) 0px,
+            var(--giga-color) 8px,
+            rgba(0,0,0,0.3) 8px,
+            rgba(0,0,0,0.3) 10px
+        );
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.15);
+}
+
+/* ========== Action Buttons Row — Pixel treasure chest style ========== */
+
+.mc-actions-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 3;
+}
+.mc-actions-row > * + * { margin-left: 12px; }
+
+.mc-btn {
+    padding: 12px 28px;
+    border-radius: 2px;
+    border: none;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    line-height: 1.6;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.15),
+        0 2px 0 0 #000;
+}
+.mc-btn > * + * { margin-left: 8px; }
+
+.mc-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.2),
+        0 4px 0 0 #000;
+}
+
+.mc-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+        inset 2px 2px 0 rgba(0,0,0,0.4),
+        inset -2px -2px 0 rgba(255,255,255,0.1),
+        0 0 0 0 #000;
+}
+
+.mc-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.mc-btn-chad {
+    background: var(--chad-color);
+    color: #fff;
+}
+
+.mc-btn-chad:hover:not(:disabled) {
+    box-shadow:
+        0 0 16px var(--chad-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.2),
+        0 4px 0 0 #000;
+}
+
+.mc-btn-giga {
+    background: var(--giga-color);
+    color: #fff;
+}
+
+.mc-btn-giga:hover:not(:disabled) {
+    box-shadow:
+        0 0 16px var(--giga-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.2),
+        0 4px 0 0 #000;
+}
+
+.mc-btn-primary {
+    background: var(--chad-color);
+    color: #fff;
+}
+
+.mc-btn-primary:hover:not(:disabled) {
+    box-shadow:
+        0 0 16px var(--chad-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.2),
+        0 4px 0 0 #000;
+}
+
+.mc-btn-secondary {
+    background: var(--mc-bg-card);
+    color: var(--text-primary);
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.06),
+        0 2px 0 0 #000;
+}
+
+.mc-btn-secondary:hover:not(:disabled) {
+    background: var(--mc-bg-card-hover);
+}
+
+.mc-btn-gold {
+    background: var(--mc-gold);
+    color: #fff;
+}
+
+.mc-btn-gold:hover:not(:disabled) {
+    box-shadow:
+        0 0 16px var(--mc-gold-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.2),
+        0 4px 0 0 #000;
+}
+
+.mc-btn-sm {
+    padding: 8px 18px;
+    font-size: 9px;
+    border-radius: 2px;
+}
+
+.mc-arena-status {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 8px 0;
+    position: relative;
+    z-index: 3;
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+}
+
+/* ========== Winner announcement ========== */
+
+.mc-winner-announce {
+    text-align: center;
+    padding: 12px 0;
+    position: relative;
+    z-index: 3;
+}
+
+.mc-winner-crown {
+    font-size: 28px;
+    margin-bottom: 4px;
+}
+
+.mc-winner-text {
+    font-family: var(--pixel-font);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.6;
+}
+
+.mc-winner-text.chad { color: var(--chad-color); text-shadow: 0 0 16px var(--chad-glow), 2px 2px 0 rgba(0,0,0,0.6); }
+.mc-winner-text.giga { color: var(--giga-color); text-shadow: 0 0 16px var(--giga-glow), 2px 2px 0 rgba(0,0,0,0.6); }
+.mc-winner-text.draw { color: var(--text-muted); }
+
+/* ========== Payout Banner ========== */
+
+.mc-payout-banner {
+    background: linear-gradient(135deg, rgba(37,194,160,0.06), rgba(168,85,247,0.06));
+    border: none;
+    border-radius: 2px;
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.06),
+        0 2px 0 0 #000;
+}
+.mc-payout-banner > * + * { margin-left: 16px; }
+
+.mc-payout-info {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.mc-payout-amount {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--chad-color);
+    margin-top: 2px;
+}
+
+/* ====================================================================
+   LEVEL 2: UNDERWATER THEME — .mc-swap-section
+   Blue-green tones, floating bubbles, pixel fish
+   ==================================================================== */
+
+.mc-swap-section {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 20% 80%, rgba(6, 78, 92, 0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(20, 100, 120, 0.2) 0%, transparent 60%),
+        linear-gradient(180deg, #061218 0%, #0a1a24 40%, #0d1f2b 100%);
+    border-radius: 2px;
+    border: none;
+    padding: 20px 24px 36px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.04),
+        0 2px 0 0 #000;
+}
+
+/* Bubbles — floating up via pseudo-elements */
+.mc-swap-section::before {
+    content: '';
+    position: absolute;
+    bottom: 30%;
+    left: 15%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(100, 200, 220, 0.2);
+    box-shadow:
+        30px 10px 0 3px rgba(100, 200, 220, 0.12),
+        60px -20px 0 2px rgba(100, 200, 220, 0.15),
+        120px 5px 0 4px rgba(100, 200, 220, 0.1),
+        200px -15px 0 2px rgba(100, 200, 220, 0.18),
+        250px 10px 0 3px rgba(100, 200, 220, 0.08),
+        320px -5px 0 2px rgba(100, 200, 220, 0.14);
+    animation: mc-bubble-rise 6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Ground terrain — sandy ocean floor with pixel seaweed */
+.mc-swap-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background:
+        linear-gradient(0deg, #1a3040 0%, #12232e 50%, transparent 100%);
+    box-shadow:
+        inset 0 2px 0 rgba(100,200,220,0.05);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mc-swap-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.mc-swap-header h3 {
+    font-family: var(--pixel-font);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.mc-swap-fee-badge {
+    font-size: 9px;
+    font-weight: 600;
+    font-family: var(--pixel-font);
+    color: var(--mc-gold);
+    background: rgba(245, 158, 11, 0.1);
+    border: none;
+    border-radius: 2px;
+    padding: 4px 8px;
+    line-height: 1.6;
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.3),
+        inset 1px 1px 0 rgba(245,158,11,0.1);
+}
+
+.mc-swap-input-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+}
+.mc-swap-input-row > * + * { margin-left: 10px; }
+
+.mc-swap-input-row .mc-input {
+    flex: 1;
+}
+
+.mc-swap-unit {
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    line-height: 1.6;
+}
+
+.mc-swap-quote {
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    border-radius: 2px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.4),
+        inset 1px 1px 0 rgba(255,255,255,0.03);
+}
+.mc-swap-quote > * + * { margin-top: 6px; }
+
+.mc-swap-quote-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.mc-swap-quote-row.main {
+    font-size: 14px;
+    color: var(--text-primary);
+    padding-bottom: 6px;
+    border-bottom: 2px solid rgba(255,255,255,0.04);
+    margin-bottom: 2px;
+}
+
+.mc-swap-quote-row.detail {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.mc-swap-quote-row.detail .chad { color: var(--chad-color); }
+.mc-swap-quote-row.detail .giga { color: var(--giga-color); }
+
+.mc-swap-quote-row.fee {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.mc-swap-quote-value {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.mc-swap-quote-value.chad { color: var(--chad-color); }
+.mc-swap-quote-value.giga { color: var(--giga-color); }
+
+.mc-swap-balance {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    padding: 0 2px;
+    position: relative;
+    z-index: 1;
+}
+
+.mc-swap-balance-value {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.mc-swap-pct-row {
+    display: flex;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+}
+.mc-swap-pct-row > * + * { margin-left: 8px; }
+
+.mc-swap-pct-btn {
+    flex: 1;
+    padding: 6px 0;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: var(--pixel-font);
+    color: var(--text-secondary);
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.6;
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.4),
+        inset 1px 1px 0 rgba(255,255,255,0.04);
+}
+
+.mc-swap-pct-btn:hover {
+    background: rgba(100, 200, 220, 0.1);
+    color: var(--text-primary);
+}
+
+.mc-swap-pct-btn:active {
+    transform: scale(0.96);
+}
+
+.mc-swap-pct-btn.max {
+    color: var(--mc-gold);
+}
+
+.mc-swap-pct-btn.max:hover {
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.mc-swap-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 14px;
+    font-size: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.mc-loading-spinner.small {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+    margin: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* ====================================================================
+   LEVEL 3: STADIUM / ARENA THEME — .mc-howto
+   Brick walls, torch lighting
+   ==================================================================== */
+
+.mc-howto {
+    position: relative;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(120, 70, 30, 0.06) 0px,
+            rgba(120, 70, 30, 0.06) 12px,
+            rgba(80, 40, 15, 0.04) 12px,
+            rgba(80, 40, 15, 0.04) 14px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 28px,
+            rgba(80, 40, 15, 0.03) 28px,
+            rgba(80, 40, 15, 0.03) 30px
+        ),
+        linear-gradient(180deg, #100e08 0%, #140f08 50%, #0d0a06 100%);
+    border-radius: 2px;
+    border: none;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.04),
+        0 2px 0 0 #000;
+}
+
+/* Torch left */
+.mc-howto::before {
+    content: '🔥';
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 16px;
+    animation: mc-torch-flicker 2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Torch right */
+.mc-howto::after {
+    content: '🔥';
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 16px;
+    animation: mc-torch-flicker 2s ease-in-out infinite 0.7s;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.mc-howto-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+}
+
+.mc-howto-toggle:hover {
+    background: rgba(245, 158, 11, 0.03);
+}
+
+.mc-howto-title {
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    line-height: 1.6;
+}
+.mc-howto-title > * + * { margin-left: 10px; }
+
+.mc-howto-title .icon {
+    font-size: 20px;
+}
+
+.mc-howto-arrow {
+    color: var(--text-muted);
+    font-size: 14px;
+    transition: transform 0.3s ease;
+}
+
+.mc-howto.open .mc-howto-arrow {
+    transform: rotate(180deg);
+}
+
+.mc-howto-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+}
+
+.mc-howto.open .mc-howto-content {
+    max-height: 600px;
+}
+
+.mc-howto-steps {
+    padding: 0 24px 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-gap: 16px;
+}
+
+.mc-howto-step {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+    padding: 20px 16px;
+    text-align: center;
+    border: none;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.04);
+}
+
+.mc-step-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 2px;
+    background: var(--mc-gold);
+    color: #000;
+    font-weight: 800;
+    font-size: 14px;
+    font-family: var(--pixel-font);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.3),
+        inset 2px 2px 0 rgba(255,255,255,0.2);
+    line-height: 1;
+}
+
+.mc-step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.mc-step-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.mc-howto-bonus {
+    padding: 0 24px 12px;
+    text-align: center;
+    font-size: 11px;
+    font-family: var(--pixel-font);
+    color: var(--mc-gold);
+    opacity: 0.85;
+    line-height: 1.8;
+}
+
+.mc-howto-whitepaper {
+    padding: 0 24px 20px;
+    text-align: center;
+}
+
+.mc-whitepaper-link {
+    display: inline-block;
+    font-family: var(--pixel-font);
+    font-size: 11px;
+    color: #00d4ff;
+    text-decoration: none;
+    padding: 8px 18px;
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    border-radius: 4px;
+    transition: all 0.2s;
+    box-shadow:
+        inset 0 0 8px rgba(0, 212, 255, 0.05),
+        0 0 6px rgba(0, 212, 255, 0.1);
+}
+
+.mc-whitepaper-link:hover {
+    color: #fff;
+    border-color: #00d4ff;
+    background: rgba(0, 212, 255, 0.1);
+    box-shadow:
+        inset 0 0 12px rgba(0, 212, 255, 0.1),
+        0 0 12px rgba(0, 212, 255, 0.2);
+}
+
+/* ====================================================================
+   LEVEL 4: FOREST / NATURE THEME — .mc-deposit-section
+   Dark forest tones, floating leaves
+   ==================================================================== */
+
+.mc-deposit-section {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 30% 70%, rgba(20, 80, 40, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 30%, rgba(15, 60, 30, 0.1) 0%, transparent 50%),
+        linear-gradient(180deg, #080e08 0%, #0a120a 50%, #060b06 100%);
+    border-radius: 2px;
+    border: none;
+    padding: 20px 24px 32px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.03),
+        0 2px 0 0 #000;
+}
+
+/* Floating pixel leaves */
+.mc-deposit-section::before {
+    content: '🍃';
+    position: absolute;
+    top: 20%;
+    right: 12%;
+    font-size: 12px;
+    opacity: 0.3;
+    animation: mc-leaf-fall 7s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* Ground terrain — pixel grass strip */
+.mc-deposit-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: #0f1f0f;
+    box-shadow:
+        0 -2px 0 #1a3a1a,
+        0 -4px 0 #0a1a0a,
+        20px -6px 0 #1a3a1a,
+        60px -8px 0 #0f2a0f,
+        100px -6px 0 #1a3a1a,
+        150px -4px 0 #0f2a0f,
+        210px -6px 0 #1a3a1a,
+        280px -8px 0 #0f2a0f,
+        340px -6px 0 #1a3a1a,
+        400px -4px 0 #1a3a1a;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mc-deposit-section h3 {
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+    line-height: 1.6;
+}
+
+.mc-deposit-section .mc-deposit-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+    line-height: 1.6;
+}
+
+.mc-deposit-detail {
+    font-size: 11px;
+    color: var(--chad-color);
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    background: rgba(37, 194, 160, 0.08);
+    border-left: 2px solid var(--chad-color);
+    border-radius: 0 4px 4px 0;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+}
+.mc-deposit-detail > * + * { margin-left: 8px; }
+
+.mc-deposit-detail-icon {
+    font-size: 14px;
+}
+
+.mc-team-toggle {
+    display: flex;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+}
+.mc-team-toggle > * + * { margin-left: 8px; }
+
+.mc-team-toggle button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 2px;
+    border: none;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 11px;
+    font-family: var(--pixel-font);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    line-height: 1.6;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.04);
+}
+
+.mc-team-toggle button.active.chad-toggle {
+    color: var(--chad-color);
+    background: rgba(37, 194, 160, 0.1);
+    box-shadow:
+        0 0 12px var(--chad-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.3),
+        inset 2px 2px 0 rgba(37,194,160,0.15);
+}
+
+.mc-team-toggle button.active.giga-toggle {
+    color: var(--giga-color);
+    background: rgba(168, 85, 247, 0.1);
+    box-shadow:
+        0 0 12px var(--giga-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.3),
+        inset 2px 2px 0 rgba(168,85,247,0.15);
+}
+
+.mc-deposit-balance {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    padding: 0 2px;
+    position: relative;
+    z-index: 1;
+}
+
+.mc-deposit-balance-value {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.mc-deposit-balance-value.chad {
+    color: var(--chad-color);
+}
+
+.mc-deposit-balance-value.giga {
+    color: var(--giga-color);
+}
+
+.mc-input-row {
+    display: flex;
+    position: relative;
+    z-index: 1;
+}
+.mc-input-row > * + * { margin-left: 10px; }
+
+.mc-deposit-pct-row {
+    display: flex;
+    margin-top: 8px;
+    position: relative;
+    z-index: 1;
+}
+.mc-deposit-pct-row > * + * { margin-left: 6px; }
+
+.mc-deposit-pct-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border: none;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-family: var(--pixel-font);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        inset 2px 2px 0 rgba(255,255,255,0.04);
+}
+
+.mc-deposit-pct-btn:hover {
+    color: var(--text-primary);
+    background: rgba(37, 194, 160, 0.1);
+}
+
+.mc-deposit-pct-btn.active {
+    color: var(--chad-color);
+    background: rgba(37, 194, 160, 0.15);
+    box-shadow:
+        0 0 8px var(--chad-glow),
+        inset -2px -2px 0 rgba(0,0,0,0.3),
+        inset 2px 2px 0 rgba(37,194,160,0.1);
+}
+
+.mc-deposit-pct-btn.max {
+    color: var(--warning-color, #f59e0b);
+}
+
+.mc-deposit-pct-btn.max:hover,
+.mc-deposit-pct-btn.max.active {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--warning-color, #f59e0b);
+    box-shadow:
+        0 0 8px rgba(245, 158, 11, 0.2),
+        inset -2px -2px 0 rgba(0,0,0,0.3),
+        inset 2px 2px 0 rgba(245,158,11,0.1);
+}
+
+.mc-input {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.4);
+    border: none;
+    border-radius: 2px;
+    padding: 10px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font-mono);
+    transition: box-shadow 0.2s;
+    box-shadow:
+        inset 2px 2px 0 rgba(0,0,0,0.5),
+        inset -1px -1px 0 rgba(255,255,255,0.04);
+}
+
+.mc-input:focus {
+    outline: none;
+    box-shadow:
+        inset 2px 2px 0 rgba(0,0,0,0.5),
+        inset -1px -1px 0 rgba(255,255,255,0.04),
+        0 0 10px rgba(37,194,160,0.2);
+}
+
+.mc-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* ====================================================================
+   LIFETIME STATS — Section title (pixel font)
+   ==================================================================== */
+
+.mc-section-title {
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(255,255,255,0.06);
+    line-height: 1.6;
+}
+
+/* ====================================================================
+   LEVEL 5: LAVA / FIRE — .mc-stats-grid
+   Warm tones, animated ember particles
+   ==================================================================== */
+
+.mc-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 12px;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+/* Ember particles floating above stats */
+.mc-stats-grid::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 20%;
+    width: 4px;
+    height: 4px;
+    background: #ef4444;
+    border-radius: 50%;
+    box-shadow:
+        40px 5px 0 2px rgba(239,68,68,0.4),
+        100px -3px 0 1px rgba(251,191,36,0.5),
+        180px 8px 0 2px rgba(239,68,68,0.3),
+        250px -5px 0 1px rgba(251,191,36,0.4),
+        320px 3px 0 2px rgba(239,68,68,0.35),
+        420px -2px 0 1px rgba(251,191,36,0.3);
+    animation: mc-ember-rise 4s ease-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.mc-stat-card {
+    background:
+        linear-gradient(180deg, rgba(120, 30, 10, 0.08) 0%, rgba(0,0,0,0.3) 100%);
+    border-radius: 2px;
+    padding: 16px;
+    border: none;
+    transition: all 0.2s;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.04),
+        0 2px 0 0 #000;
+}
+
+.mc-stat-card:hover {
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.06),
+        0 2px 0 0 #000,
+        0 0 8px rgba(239,68,68,0.1);
+}
+
+.mc-stat-label {
+    font-size: 9px;
+    font-family: var(--pixel-font);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    line-height: 1.6;
+}
+
+.mc-stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.mc-stat-value.chad { color: var(--chad-color); }
+.mc-stat-value.giga { color: var(--giga-color); }
+.mc-stat-value.gold { color: var(--mc-gold); }
+
+/* ====================================================================
+   LEVEL 6: CASTLE / DUNGEON — .mc-history-section
+   Stone walls, pixel torches
+   ==================================================================== */
+
+.mc-history-section {
+    position: relative;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(80, 80, 90, 0.04) 0px,
+            rgba(80, 80, 90, 0.04) 16px,
+            rgba(50, 50, 60, 0.03) 16px,
+            rgba(50, 50, 60, 0.03) 18px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 32px,
+            rgba(60, 60, 70, 0.025) 32px,
+            rgba(60, 60, 70, 0.025) 34px
+        ),
+        linear-gradient(180deg, #0a0a10 0%, #0e0e16 50%, #080810 100%);
+    border-radius: 2px;
+    border: none;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(255,255,255,0.03),
+        0 2px 0 0 #000;
+}
+
+/* Castle torch left */
+.mc-history-section::before {
+    content: '🕯️';
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 14px;
+    animation: mc-torch-flicker 3s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Castle torch right */
+.mc-history-section::after {
+    content: '🕯️';
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 14px;
+    animation: mc-torch-flicker 3s ease-in-out infinite 1s;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.mc-history-section .mc-section-title {
+    padding: 18px 24px 14px;
+    margin-bottom: 0;
+    border-bottom: 2px solid rgba(255,255,255,0.04);
+}
+
+.mc-history-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mc-history-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.mc-history-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 2px solid rgba(255,255,255,0.04);
+    line-height: 1.6;
+}
+
+.mc-history-table th:last-child,
+.mc-history-table td:last-child {
+    text-align: right;
+    padding-right: 24px;
+}
+
+.mc-history-table th:first-child,
+.mc-history-table td:first-child {
+    padding-left: 24px;
+}
+
+.mc-history-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+}
+
+.mc-history-table tbody tr {
+    transition: background 0.15s;
+}
+
+.mc-history-table tbody tr:hover td {
+    background: rgba(255,255,255,0.02);
+}
+
+.mc-history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Winner badges — pixel style */
+.mc-winner-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 800;
+    font-family: var(--pixel-font);
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+}
+.mc-winner-badge > * + * { margin-left: 4px; }
+
+.mc-winner-badge.chad {
+    background: var(--chad-bg);
+    color: var(--chad-color);
+    border: none;
+    box-shadow: inset -1px -1px 0 rgba(0,0,0,0.3), inset 1px 1px 0 rgba(37,194,160,0.1);
+}
+
+.mc-winner-badge.giga {
+    background: var(--giga-bg);
+    color: var(--giga-color);
+    border: none;
+    box-shadow: inset -1px -1px 0 rgba(0,0,0,0.3), inset 1px 1px 0 rgba(168,85,247,0.1);
+}
+
+.mc-winner-badge.draw {
+    background: rgba(100,116,139,0.1);
+    color: var(--text-muted);
+    border: none;
+    box-shadow: inset -1px -1px 0 rgba(0,0,0,0.3), inset 1px 1px 0 rgba(255,255,255,0.04);
+}
+
+.mc-winner-badge.active-round {
+    background: rgba(59,130,246,0.1);
+    color: var(--info);
+    border: none;
+    box-shadow: inset -1px -1px 0 rgba(0,0,0,0.3), inset 1px 1px 0 rgba(59,130,246,0.1);
+}
+
+/* ========== Contract ID (subtle) ========== */
+
+.mc-contract-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.mc-contract-bar > * + * { margin-left: 6px; }
+
+.mc-contract-bar code {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+    opacity: 0.6;
+}
+
+.mc-contract-bar code:hover {
+    color: var(--chad-color);
+    opacity: 1;
+}
+
+/* ========== Loading / Empty ========== */
+
+.mc-loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.mc-loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255,255,255,0.06);
+    border-top-color: var(--chad-color);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+    animation: mc-spin 0.8s steps(8) infinite;
+}
+
+.mc-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.mc-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+/* ========== Admin Panel ========== */
+
+.mc-admin-section {
+    background:
+        linear-gradient(180deg, rgba(120, 80, 10, 0.04) 0%, rgba(0,0,0,0.2) 100%);
+    border-radius: 2px;
+    border: none;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow:
+        inset -2px -2px 0 rgba(0,0,0,0.5),
+        inset 2px 2px 0 rgba(245,158,11,0.06),
+        0 2px 0 0 #000;
+}
+
+.mc-admin-toggle {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    color: var(--mc-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+}
+.mc-admin-toggle > * + * { margin-left: 10px; }
+
+.mc-admin-toggle:hover {
+    background: rgba(245, 158, 11, 0.04);
+}
+
+.mc-admin-toggle .mc-howto-arrow {
+    margin-left: auto;
+}
+
+.mc-admin-icon {
+    font-size: 18px;
+}
+
+.mc-admin-content {
+    padding: 0 24px 20px;
+}
+
+.mc-admin-group {
+    border: none;
+    border-radius: 2px;
+    padding: 16px;
+    margin-bottom: 14px;
+    background: rgba(0, 0, 0, 0.2);
+    box-shadow:
+        inset -1px -1px 0 rgba(0,0,0,0.4),
+        inset 1px 1px 0 rgba(255,255,255,0.03);
+}
+
+.mc-admin-group:last-child {
+    margin-bottom: 0;
+}
+
+.mc-admin-group-title {
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(255,255,255,0.04);
+    line-height: 1.6;
+}
+
+.mc-admin-kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 12px;
+}
+
+.mc-admin-kv span:first-child {
+    color: var(--text-muted);
+}
+
+.mc-admin-kv span:last-child,
+.mc-admin-kv code {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.mc-admin-form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.mc-admin-form-row > * + * { margin-left: 10px; }
+
+.mc-admin-form-row label {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    min-width: 140px;
+}
+
+.mc-input-sm {
+    max-width: 160px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* ========== No Active Round ========== */
+
+.mc-no-round {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.mc-no-round-text {
+    font-size: 13px;
+    font-family: var(--pixel-font);
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.8;
+}
+
+/* ========== Responsive ========== */
+
+@media (max-width: 768px) {
+    .mc-title { font-size: 14px; }
+
+    .mc-battle {
+        grid-template-columns: 1fr;
+        grid-gap: 12px;
+    }
+
+    .mc-vs-divider {
+        flex-direction: row;
+    }
+    .mc-vs-divider > * + * { margin-top: 0; margin-left: 12px; }
+
+    .mc-vs-text { font-size: 18px; }
+
+    .mc-team-avatar { width: 80px; height: 80px; }
+
+    .mc-howto-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .mc-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mc-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mc-actions-row .mc-btn {
+        justify-content: center;
+    }
+
+    .mc-payout-banner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .mc-history-table {
+        font-size: 12px;
+    }
+
+    .mc-history-table th,
+    .mc-history-table td {
+        padding: 8px 10px;
+    }
+
+    .mc-round-header {
+        flex-wrap: wrap;
+    }
+
+    .mc-admin-form-row {
+        flex-wrap: wrap;
+    }
+
+    .mc-admin-form-row label {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .mc-container {
+        padding: 0 12px 30px;
+    }
+
+    .mc-arena {
+        padding: 20px 16px;
+        border-radius: 2px;
+    }
+
+    .mc-title { font-size: 12px; }
+
+    .mc-stats-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 8px;
+    }
+
+    .mc-stat-card {
+        padding: 12px;
+    }
+
+    .mc-stat-value {
+        font-size: 16px;
+    }
+
+    .mc-team-name {
+        font-size: 11px;
+    }
+}
+
+/* ========== Transaction Progress Bar ========== */
+
+.mc-tx-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9000;
+    background: rgba(10, 10, 16, 0.97);
+    backdrop-filter: blur(12px);
+    border-top: 2px solid rgba(37, 194, 160, 0.15);
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.mc-tx-bar.visible {
+    transform: translateY(0);
+}
+
+.mc-tx-bar.hiding {
+    transform: translateY(100%);
+}
+
+.mc-tx-bar-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--chad-color), var(--giga-color));
+    transition: width 0.4s ease;
+    border-radius: 0 2px 2px 0;
+}
+
+.mc-tx-bar.success .mc-tx-bar-fill {
+    background: var(--success, #10b981);
+    width: 100% !important;
+}
+
+.mc-tx-bar.error .mc-tx-bar-fill {
+    background: var(--error, #ef4444);
+}
+
+.mc-tx-bar-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.mc-tx-bar-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.mc-tx-bar-left > * + * { margin-left: 12px; }
+
+.mc-tx-bar-spinner {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 2px solid rgba(37, 194, 160, 0.15);
+    border-top-color: var(--chad-color);
+    border-radius: 2px;
+    animation: mcSpinLoader 0.7s steps(8) infinite;
+}
+
+.mc-tx-bar.success .mc-tx-bar-spinner,
+.mc-tx-bar.error .mc-tx-bar-spinner {
+    border: none;
+    animation: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mc-tx-bar.success .mc-tx-bar-spinner {
+    color: var(--success, #10b981);
+}
+
+.mc-tx-bar.error .mc-tx-bar-spinner {
+    color: var(--error, #ef4444);
+}
+
+.mc-tx-bar-info {
+    min-width: 0;
+}
+
+.mc-tx-bar-title {
+    font-family: var(--pixel-font);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--chad-color);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.6;
+}
+
+.mc-tx-bar.success .mc-tx-bar-title {
+    color: var(--success, #10b981);
+}
+
+.mc-tx-bar.error .mc-tx-bar-title {
+    color: var(--error, #ef4444);
+}
+
+.mc-tx-bar-text {
+    font-size: 11px;
+    color: var(--text-secondary, #94a3b8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+}
+
+.mc-tx-bar-close {
+    background: none;
+    border: none;
+    color: var(--text-muted, #64748b);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.mc-tx-bar-close:hover {
+    color: var(--text-primary, #f8fafc);
+}
+
+/* ===================================================================
+   Transaction History Table — Pixel Card Style
+   =================================================================== */
+
+.mc-tx-section {
+    margin-top: 24px;
+}
+
+.mc-tx-empty {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted, #64748b);
+    font-size: 11px;
+    font-family: var(--pixel-font);
+    line-height: 1.6;
+}
+
+/* Row: dot | info | amount */
+.mc-tx-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+.mc-tx-row > * + * { margin-left: 10px; }
+
+.mc-tx-row:last-child {
+    border-bottom: none;
+}
+
+/* Left dot — pixel square icon */
+.mc-tx-dot {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--dot-color, #94a3b8);
+    border: 2px solid var(--dot-color, #94a3b8);
+    transition: all 0.2s;
+}
+
+/* Team-colored dots for buy transactions */
+.mc-tx-dot.mc-tx-team-chad {
+    color: var(--chad-color, #25c2a0);
+    border-color: rgba(37, 194, 160, 0.4);
+    background: rgba(37, 194, 160, 0.08);
+}
+
+.mc-tx-dot.mc-tx-team-giga {
+    color: var(--giga-color, #a855f7);
+    border-color: rgba(168, 85, 247, 0.4);
+    background: rgba(168, 85, 247, 0.08);
+}
+
+.mc-tx-row.mc-tx-failed .mc-tx-dot {
+    color: var(--error, #ef4444);
+    border-color: rgba(239, 68, 68, 0.3);
+    background: rgba(239, 68, 68, 0.06);
+}
+
+.mc-tx-row.mc-tx-pending .mc-tx-dot {
+    animation: mcPulseText 2s infinite;
+}
+
+/* Info column — label + meta */
+.mc-tx-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.mc-tx-label {
+    color: var(--text-primary, #f8fafc);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+}
+.mc-tx-label > * + * { margin-left: 6px; }
+
+.mc-tx-fail-tag {
+    font-size: 8px;
+    font-weight: 700;
+    font-family: var(--pixel-font);
+    color: var(--error, #ef4444);
+    background: rgba(239, 68, 68, 0.12);
+    padding: 1px 5px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+}
+
+.mc-tx-meta {
+    color: var(--text-muted, #64748b);
+    font-size: 11px;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+}
+.mc-tx-meta > * + * { margin-left: 6px; }
+
+.mc-tx-id {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: var(--text-muted, #475569);
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s, color 0.2s;
+}
+
+.mc-tx-row:hover .mc-tx-id {
+    opacity: 1;
+}
+
+.mc-tx-id:hover {
+    color: var(--accent-primary, #25c2a0);
+}
+
+/* Right column — primary amount or status badge */
+.mc-tx-right {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.mc-tx-right > * + * { margin-top: 1px; }
+
+.mc-tx-amount-main {
+    font-family: var(--font-mono, monospace);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.mc-tx-amount-main.in {
+    color: var(--success, #10b981);
+}
+
+.mc-tx-amount-main.out {
+    color: var(--text-secondary, #94a3b8);
+}
+
+.mc-tx-amount-main.failed {
+    color: var(--text-muted, #64748b);
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.mc-tx-amount-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: var(--text-muted, #64748b);
+}
+
+/* Status badge */
+.mc-tx-badge {
+    font-family: var(--pixel-font);
+    font-size: 8px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 2px;
+    line-height: 1.6;
+}
+
+.mc-tx-badge.mc-tx-success {
+    background: rgba(16, 185, 129, 0.12);
+    color: var(--success, #10b981);
+}
+
+.mc-tx-badge.mc-tx-failed {
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--error, #ef4444);
+}
+
+.mc-tx-badge.mc-tx-pending {
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--warning, #f59e0b);
+    animation: mcPulseText 2s infinite;
+}
+
+.mc-tx-badge.mc-tx-cancelled {
+    background: rgba(168, 162, 158, 0.1);
+    color: var(--text-muted, #64748b);
+}
+
+
+
+/* Standalone toast */
+.mc-toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(30, 41, 59, 0.95); color: #f8fafc; padding: 10px 20px;
+    border-radius: 8px; font-size: 13px; opacity: 0; transition: all 0.3s ease;
+    z-index: 99999; pointer-events: none; border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+}
+.mc-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    </style>
+</head>
+<body>
+    <div id="memeclash-root"></div>
+    <script>
+// =============================================================================
+// MemeClash v9 - Meme Battle Game for BEAM Blockchain
+// v9: New tokens (CHAD=190, GIGA=191), 1B supply, 50K BEAM LP, 45% burned
+// =============================================================================
+// Two meme tokens ($CHAD vs $GIGA) battle in 24-hour rounds.
+// Winner = token whose DEX pool attracted more BEAM (higher growth).
+// Loser treasury sold on DEX -> BEAM -> buy winner tokens -> burned.
+// Fee split: 85% burn, 5% checkpoint caller, 10% Ecosystem.
+// =============================================================================
+
+// Contract ID
+const MEMECLASH_CID = '97edf7ec72b4223daa8d9a7c1f7235c9667896e7f1f9e04aaab5aa198c247478';
+
+// Asset IDs
+const MC_CHAD_AID = 187;
+const MC_GIGA_AID = 186;
+
+// State
+let mcState = {
+    contractState: null,
+    currentRound: null,
+    history: [],
+    payout: null,
+    pools: null,
+    refreshInterval: null,
+    howToOpen: null // null = check localStorage, true/false = explicit
+};
+
+// Swap UI state
+let mcSwapTeam = 0;         // 0=CHAD, 1=GIGA
+let mcSwapQuote = null;     // Last quote result
+let mcSwapQuoteTimer = null; // Debounce timer
+let mcSwapLoading = false;
+let mcSwapPrefilled = false; // Whether we've done the initial prefill
+let mcSwapInputValue = '';   // Current input value (survives re-renders)
+
+// Admin panel state
+let mcAdminOpen = false;
+
+// Standalone dApp globals
+let connector = null;
+let mcShader = null;
+let ammShader = null;
+let walletBalances = {};
+
+// =========================================================================
+// Contract helpers
+// =========================================================================
+
+async function mcCall(action, role, extraArgs) {
+    if (!connector || !connector.isConnected()) return { error: 'Wallet not connected' };
+    if (!mcShader) return { error: 'Shader not loaded' };
+    const args = `role=${role},action=${action},cid=${MEMECLASH_CID}${extraArgs ? ',' + extraArgs : ''}`;
+    try {
+        const result = await connector.invokeContract(args, mcShader, false);
+        if (result && result.output) {
+            try {
+                const output = JSON.parse(result.output);
+                if (output.error) {
+                    console.error('[MemeClash] shader error:', output.error);
+                    return { error: output.error };
+                }
+                return output;
+            } catch (e) {
+                return result;
+            }
+        }
+        if (result && result.error) {
+            console.error('[MemeClash] contract error:', result.error);
+            return { error: result.error.message || result.error };
+        }
+        return result || {};
+    } catch (e) {
+        console.error('[MemeClash] API error:', e);
+        return { error: e.message };
+    }
+}
+
+async function mcTx(action, role, extraArgs) {
+    if (!connector || !connector.isConnected()) return { error: 'Wallet not connected' };
+    if (!mcShader) return { error: 'Shader not loaded' };
+    const args = `role=${role},action=${action},cid=${MEMECLASH_CID}${extraArgs ? ',' + extraArgs : ''}`;
+    try {
+        const result = await connector.invokeContract(args, mcShader, false);
+        if (result && result.output) {
+            try {
+                const output = JSON.parse(result.output);
+                if (output.error) return { error: output.error };
+            } catch (e) { /* not JSON, that is fine */ }
+        }
+        if (result && result.raw_data) {
+            const txResult = await connector.processInvokeData(result.raw_data);
+            if (txResult && txResult.error) return { error: txResult.error.message || txResult.error };
+            return { success: true, txid: txResult?.txid };
+        }
+        if (result && result.error) return { error: result.error.message || result.error };
+        return { success: true };
+    } catch (e) {
+        if (e.message && (e.message.includes('cancelled') || e.message.includes('rejected')))
+            return { error: 'Transaction cancelled by user' };
+        return { error: e.message };
+    }
+}
+
+// =========================================================================
+// Formatting helpers
+// =========================================================================
+
+function mcFormatAmount(groth, decimals = 8) {
+    if (!groth && groth !== 0) return '0';
+    const val = Number(groth) / Math.pow(10, decimals);
+    if (val === 0) return '0';
+    if (val >= 1e9) return (val / 1e9).toFixed(1) + 'B';
+    if (val >= 1e6) return (val / 1e6).toFixed(1) + 'M';
+    if (val >= 1000) return (val / 1000).toFixed(1) + 'K';
+    if (val >= 1) return val.toFixed(2);
+    if (val >= 0.01) return val.toFixed(4);
+    return val.toFixed(6);
+}
+
+function mcParseAmount(str, decimals = 8) {
+    const val = parseFloat(str);
+    if (isNaN(val) || val <= 0) return 0;
+    return Math.round(val * Math.pow(10, decimals));
+}
+
+function mcBlocksToTime(blocks) {
+    if (blocks <= 0) return 'Ended';
+    const seconds = blocks * 60;
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    if (hours > 24) {
+        const days = Math.floor(hours / 24);
+        const remH = hours % 24;
+        return `${days}d ${remH}h`;
+    }
+    if (hours > 0) return `${hours}h ${mins}m`;
+    return `${mins}m`;
+}
+
+function mcWinnerLabel(winner) {
+    if (winner === 0) return 'CHAD';
+    if (winner === 1) return 'GIGA';
+    if (winner === 254) return 'DRAW';
+    return '---';
+}
+
+function mcWinnerClass(winner) {
+    if (winner === 0) return 'chad';
+    if (winner === 1) return 'giga';
+    return 'draw';
+}
+
+// =========================================================================
+// Data loading
+// =========================================================================
+
+async function mcLoadState() {
+    const res = await mcCall('view', 'manager');
+    if (res && res.state) {
+        mcState.contractState = res.state;
+    }
+    return res;
+}
+
+async function mcLoadCurrentRound() {
+    const res = await mcCall('view_current_round', 'user');
+    if (res && res.current_round) {
+        mcState.currentRound = res.current_round;
+    } else if (res && res.error) {
+        mcState.currentRound = null;
+    }
+    return res;
+}
+
+async function mcLoadHistory() {
+    const res = await mcCall('view_history', 'user', 'count=20');
+    if (res && res.rounds) {
+        mcState.history = res.rounds;
+    }
+    return res;
+}
+
+async function mcLoadPayout() {
+    const res = await mcCall('view_my_payout', 'user');
+    if (res && res.payout) {
+        mcState.payout = res.payout;
+    }
+    return res;
+}
+
+async function mcLoadPools() {
+    const res = await mcCall('view_pool_reserves', 'user');
+    if (res && res.pools) {
+        mcState.pools = res.pools;
+    }
+    return res;
+}
+
+async function mcLoadAll() {
+    await refreshWalletBalance();
+    await Promise.all([
+        mcLoadState(),
+        mcLoadCurrentRound(),
+        mcLoadHistory(),
+        mcLoadPayout(),
+        mcLoadPools()
+    ]);
+    mcRender();
+    mcLoadTxTable();
+}
+
+// =========================================================================
+// Main Render - Single Page Layout
+// =========================================================================
+
+function mcRender() {
+    const root = document.getElementById('memeclash-root');
+    if (!root) return;
+
+    if (!MEMECLASH_CID) {
+        root.innerHTML = `
+            <div class="mc-container">
+                <div class="mc-empty">
+                    <div class="mc-empty-icon">&#9876;</div>
+                    <h3 style="color: var(--text-primary); margin-bottom: 8px;">MemeClash - Coming Soon</h3>
+                    <p>The meme battle arena is being prepared.</p>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const s = mcState.contractState;
+    const isConnected = connector && connector.isConnected() && mcShader;
+
+    let connectionBanner = '';
+    if (!isConnected) {
+        connectionBanner = `
+            <div class="mc-connection-banner" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; align-items: center; font-size: 13px; color: #f59e0b;">
+                <div class="mc-loading-spinner small" style="width:14px;height:14px;border-width:2px;margin-right:10px;"></div>
+                <span>Connecting to wallet... UI preview mode</span>
+            </div>
+        `;
+    }
+
+    root.innerHTML = `
+        <div class="mc-container">
+            ${mcRenderHeader()}
+            ${connectionBanner}
+            ${mcRenderPayoutBanner()}
+            ${mcRenderArena()}
+            ${mcRenderSwapSection()}
+            ${mcRenderHowToPlay()}
+            ${mcRenderDeposit()}
+            ${s ? mcRenderLifetimeStats() : ''}
+            ${mcRenderHistorySection()}
+            ${mcRenderTxSection()}
+            ${mcRenderAdminPanel()}
+            ${mcRenderContractBar()}
+        </div>
+    `;
+
+    // Restore how-to state
+    mcInitHowTo();
+}
+
+// =========================================================================
+// Page Header
+// =========================================================================
+
+function mcRenderHeader() {
+    return `
+        <div class="mc-page-header">
+            <div class="mc-title">MEME CLASH</div>
+            <div class="mc-subtitle">$CHAD vs $GIGA</div>
+        </div>
+    `;
+}
+
+// =========================================================================
+// Payout Banner
+// =========================================================================
+
+function mcRenderPayoutBanner() {
+    const p = mcState.payout;
+    if (!p || ((!p.beam || p.beam <= 0) && (!p.token0 || p.token0 <= 0) && (!p.token1 || p.token1 <= 0))) {
+        return '';
+    }
+
+    let parts = [];
+    if (p.beam > 0) parts.push(`${mcFormatAmount(p.beam)} BEAM`);
+    if (p.token0 > 0) parts.push(`${mcFormatAmount(p.token0)} CHAD`);
+    if (p.token1 > 0) parts.push(`${mcFormatAmount(p.token1)} GIGA`);
+
+    return `
+        <div class="mc-payout-banner">
+            <div>
+                <div class="mc-payout-info">Withdrawable Balance</div>
+                <div class="mc-payout-amount">${parts.join(' + ')}</div>
+            </div>
+            <button class="mc-btn mc-btn-primary mc-btn-sm" onclick="mcWithdraw()">Withdraw</button>
+        </div>
+    `;
+}
+
+// =========================================================================
+// Battle Arena (Hero Section)
+// =========================================================================
+
+function mcRenderArena() {
+    const r = mcState.currentRound;
+
+    if (!r) {
+        return `
+            <div class="mc-arena">
+                ${mcRenderBattleVisual(null)}
+                <div class="mc-no-round">
+                    <div class="mc-no-round-text">No Active Round</div>
+                    <button class="mc-btn mc-btn-primary" onclick="mcStartRound()">Start New Round</button>
+                </div>
+            </div>
+        `;
+    }
+
+    const blocks = r.blocks_remaining || 0;
+    const phase = r.phase || 'active';
+    // Power bar based on DEX pool BEAM growth since round start (not treasury ratio)
+    const startRes0 = r.start_beam_reserve0 || 0;
+    const startRes1 = r.start_beam_reserve1 || 0;
+    const pools = mcState.pools || {};
+    const curRes0 = pools.beam_reserve0 || startRes0;
+    const curRes1 = pools.beam_reserve1 || startRes1;
+    const growth0 = Math.max(0, curRes0 - startRes0);
+    const growth1 = Math.max(0, curRes1 - startRes1);
+    const totalGrowth = growth0 + growth1;
+    const pct0 = totalGrowth > 0 ? Math.round((growth0 / totalGrowth) * 100) : 50;
+    const pct1 = 100 - pct0;
+
+    return `
+        <div class="mc-arena">
+            ${mcRenderRoundHeader(r, blocks, phase)}
+            ${mcRenderBattleVisual(r)}
+            ${mcRenderPowerBar(pct0, pct1)}
+            ${mcRenderArenaActions(r, phase)}
+        </div>
+    `;
+}
+
+function mcRenderRoundHeader(r, blocks, phase) {
+    return `
+        <div class="mc-round-header">
+            <div class="mc-round-badge">
+                Round <span class="round-num">#${r.round_id}</span>
+            </div>
+            <div class="mc-timer-badge ${blocks <= 0 ? 'expired' : ''}">
+                ${blocks > 0 ? mcBlocksToTime(blocks) + ' left' : 'Round ended'}
+            </div>
+            <span class="mc-phase-pill ${phase}">${phase.replace(/_/g, ' ')}</span>
+        </div>
+    `;
+}
+
+function mcRenderBattleVisual(r) {
+    const t0 = r ? (r.treasury0 || 0) : 0;
+    const t1 = r ? (r.treasury1 || 0) : 0;
+    const pools = mcState.pools;
+
+    return `
+        <div class="mc-battle">
+            <div class="mc-team-card chad ${r && r.winner === 0 ? 'winner' : ''}">
+                <div class="mc-team-avatar chad">
+                    <img src="https://ipfs.io/ipfs/QmYMksnyN1Cb32jMFkQcjxao3i7XSPL1dWJuHrGXcTr5cx" alt="CHAD">
+                </div>
+                <div class="mc-team-name chad">$CHAD</div>
+                <div class="mc-team-treasury">
+                    Treasury
+                    <span class="value">${mcFormatAmount(t0)}</span>
+                </div>
+                ${pools ? `
+                    <div class="mc-team-pool">
+                        DEX Pool
+                        <div class="pool-value">${mcFormatAmount(pools.beam_reserve0)} BEAM</div>
+                    </div>
+                ` : ''}
+            </div>
+
+            <div class="mc-vs-divider">
+                <div class="mc-vs-swords">&#9876;</div>
+                <div class="mc-vs-text">VS</div>
+                <div class="mc-vs-swords">&#9876;</div>
+            </div>
+
+            <div class="mc-team-card giga ${r && r.winner === 1 ? 'winner' : ''}">
+                <div class="mc-team-avatar giga">
+                    <img src="https://ipfs.io/ipfs/QmZrekbbMSqYNjbkyKM9Ar3k7f6RUW2zUmNv9cxGz8DZvJ" alt="GIGA">
+                </div>
+                <div class="mc-team-name giga">$GIGA</div>
+                <div class="mc-team-treasury">
+                    Treasury
+                    <span class="value">${mcFormatAmount(t1)}</span>
+                </div>
+                ${pools ? `
+                    <div class="mc-team-pool">
+                        DEX Pool
+                        <div class="pool-value">${mcFormatAmount(pools.beam_reserve1)} BEAM</div>
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+}
+
+function mcRenderPowerBar(pct0, pct1) {
+    return `
+        <div class="mc-power-bar-section">
+            <div class="mc-power-labels">
+                <span class="chad-label">CHAD ${pct0}%</span>
+                <span class="giga-label">${pct1}% GIGA</span>
+            </div>
+            <div class="mc-power-bar">
+                <div class="mc-power-fill chad" style="width: ${pct0}%">${pct0 > 15 ? pct0 + '%' : ''}</div>
+                <div class="mc-power-fill giga" style="width: ${pct1}%">${pct1 > 15 ? pct1 + '%' : ''}</div>
+            </div>
+        </div>
+    `;
+}
+
+function mcRenderArenaActions(r, phase) {
+    if (phase === 'active') {
+        return `<div class="mc-arena-status">Battle in progress... winner determined by DEX pool growth</div>`;
+    }
+
+    let html = '';
+
+    if (phase === 'finalized') {
+        const winner = r.winner;
+        html += `
+            <div class="mc-winner-announce">
+                <div class="mc-winner-crown">&#128081;</div>
+                <div class="mc-winner-text ${mcWinnerClass(winner)}">
+                    ${winner === 254 ? 'Draw!' : mcWinnerLabel(winner) + ' Wins!'}
+                </div>
+            </div>
+        `;
+    }
+
+    let buttons = [];
+
+    if (phase === 'ready_for_checkpoint') {
+        const cpFeePct = mcState.contractState ? (mcState.contractState.checkpoint_fee_bps / 100).toFixed(0) : '5';
+        buttons.push(`<button class="mc-btn mc-btn-gold" onclick="mcRunCheckpoint(${r.round_id})">Run Checkpoint (earn ${cpFeePct}%)</button>`);
+    }
+
+    if (phase === 'finalized') {
+        buttons.push(`<button class="mc-btn mc-btn-primary" onclick="mcStartRound()">Start Next Round</button>`);
+    }
+
+    if (buttons.length > 0) {
+        html += `<div class="mc-actions-row">${buttons.join('')}</div>`;
+    }
+
+    return html;
+}
+
+// =========================================================================
+// Inline Swap UI (v4 - buy tokens through contract with 5% fee)
+// =========================================================================
+
+function mcGetBeamBalance() {
+    return walletBalances[0]?.available || 0;
+}
+
+function mcRenderSwapSection() {
+    const s = mcState.contractState;
+    const teamName = mcSwapTeam === 0 ? 'CHAD' : 'GIGA';
+    const teamClass = mcSwapTeam === 0 ? 'chad' : 'giga';
+
+    // Balance info
+    const balanceGroth = mcGetBeamBalance();
+    const balanceBeam = balanceGroth / 1e8;
+    const balanceDisplay = mcFormatAmount(balanceGroth);
+
+    // Prefill: 100 BEAM or MAX if less
+    if (!mcSwapPrefilled) {
+        mcSwapPrefilled = true;
+        mcSwapInputValue = balanceBeam >= 100 ? '100' : (balanceBeam > 0 ? balanceBeam.toFixed(2) : '');
+    }
+
+    let quoteHtml = '';
+    if (mcSwapLoading) {
+        quoteHtml = `<div class="mc-swap-quote"><div class="mc-loading-spinner small"></div> Getting quote...</div>`;
+    } else if (mcSwapQuote) {
+        const q = mcSwapQuote;
+        const treasuryDisplay = mcFormatAmount(q.tokens_to_treasury);
+        quoteHtml = `
+            <div class="mc-swap-quote">
+                <div class="mc-swap-quote-row main">
+                    <span>You receive:</span>
+                    <span class="mc-swap-quote-value ${teamClass}">~${mcFormatAmount(q.tokens_to_user)} ${teamName}</span>
+                </div>
+                <div class="mc-swap-quote-row detail">
+                    <span>To ${teamName} treasury:</span>
+                    <span class="${teamClass}">+${treasuryDisplay} ${teamName}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    return `
+        <div class="mc-swap-section">
+            <div class="mc-swap-header">
+                <h3>Buy Team Tokens</h3>
+            </div>
+            <div class="mc-team-toggle">
+                <button id="mc-swap-chad" class="${mcSwapTeam === 0 ? 'active' : ''} chad-toggle" onclick="mcSwapSelectTeam(0)">$CHAD</button>
+                <button id="mc-swap-giga" class="${mcSwapTeam === 1 ? 'active' : ''} giga-toggle" onclick="mcSwapSelectTeam(1)">$GIGA</button>
+            </div>
+            <div class="mc-swap-balance">
+                <span>Balance:</span>
+                <span class="mc-swap-balance-value">${balanceDisplay} BEAM</span>
+            </div>
+            <div class="mc-swap-input-row">
+                <input type="number" id="mc-swap-amount" class="mc-input" placeholder="BEAM amount" min="0" step="0.1" value="${mcSwapInputValue}" oninput="mcOnSwapInput()">
+                <span class="mc-swap-unit">BEAM</span>
+            </div>
+            <div class="mc-swap-pct-row">
+                <button class="mc-swap-pct-btn" onclick="mcSwapSetPct(25)">25%</button>
+                <button class="mc-swap-pct-btn" onclick="mcSwapSetPct(50)">50%</button>
+                <button class="mc-swap-pct-btn" onclick="mcSwapSetPct(75)">75%</button>
+                <button class="mc-swap-pct-btn max" onclick="mcSwapSetPct(100)">MAX</button>
+            </div>
+            ${quoteHtml}
+            <button class="mc-btn mc-btn-${teamClass} mc-swap-btn" onclick="mcExecuteSwap()" ${!mcSwapQuote || mcSwapLoading ? 'disabled' : ''}>
+                Buy $${teamName}
+            </button>
+        </div>
+    `;
+}
+
+function mcSwapSelectTeam(team) {
+    mcSwapTeam = team;
+    mcSwapQuote = null;
+    // Re-render swap section only
+    const swapEl = document.querySelector('.mc-swap-section');
+    if (swapEl) {
+        swapEl.outerHTML = mcRenderSwapSection();
+        // Trigger quote if amount already entered
+        const input = document.getElementById('mc-swap-amount');
+        if (input && input.value) mcOnSwapInput();
+    }
+}
+
+function mcSwapSetPct(pct) {
+    const balanceGroth = mcGetBeamBalance();
+    const balanceBeam = balanceGroth / 1e8;
+    // Reserve 0.01 BEAM for tx fee when using 100%
+    const usable = pct === 100 ? Math.max(0, balanceBeam - 0.01) : balanceBeam;
+    const amount = (usable * pct / 100);
+    if (amount <= 0) {
+        mcToast('No BEAM balance available');
+        return;
+    }
+    // Round to 2 decimal places
+    mcSwapInputValue = amount.toFixed(2);
+    const input = document.getElementById('mc-swap-amount');
+    if (input) {
+        input.value = mcSwapInputValue;
+        mcOnSwapInput();
+    }
+}
+
+function mcOnSwapInput() {
+    // Track input value so it survives re-renders
+    const input = document.getElementById('mc-swap-amount');
+    if (input) mcSwapInputValue = input.value;
+    if (mcSwapQuoteTimer) clearTimeout(mcSwapQuoteTimer);
+    mcSwapQuoteTimer = setTimeout(() => mcFetchQuote(), 500);
+}
+
+async function mcFetchQuote() {
+    const input = document.getElementById('mc-swap-amount');
+    if (input) mcSwapInputValue = input.value;
+    const beamAmount = mcParseAmount(mcSwapInputValue);
+    if (beamAmount <= 0) {
+        mcSwapQuote = null;
+        mcSwapLoading = false;
+        const swapEl = document.querySelector('.mc-swap-section');
+        if (swapEl) swapEl.outerHTML = mcRenderSwapSection();
+        return;
+    }
+
+    mcSwapLoading = true;
+    const swapEl = document.querySelector('.mc-swap-section');
+    if (swapEl) swapEl.outerHTML = mcRenderSwapSection();
+
+    const res = await mcCall('view_trade_quote', 'user', `team=${mcSwapTeam},beam_amount=${beamAmount}`);
+    mcSwapLoading = false;
+
+    if (res && res.quote) {
+        mcSwapQuote = res.quote;
+    } else {
+        mcSwapQuote = null;
+    }
+
+    const swapEl2 = document.querySelector('.mc-swap-section');
+    if (swapEl2) swapEl2.outerHTML = mcRenderSwapSection();
+}
+
+async function mcExecuteSwap() {
+    const input = document.getElementById('mc-swap-amount');
+    if (!input) return;
+    const beamVal = input.value;
+    const beamAmount = mcParseAmount(beamVal);
+    if (beamAmount <= 0) {
+        mcToast('Enter a valid BEAM amount');
+        return;
+    }
+
+    const teamName = mcSwapTeam === 0 ? 'CHAD' : 'GIGA';
+    const expectedTokens = mcSwapQuote ? mcFormatAmount(mcSwapQuote.tokens_to_user) : '';
+
+    mcShowTxProgress(
+        `Buying $${teamName}`,
+        `${beamVal} BEAM`,
+        'Sending transaction...'
+    );
+
+    const prevVolume = mcState.contractState?.total_trade_volume || 0;
+    const res = await mcTx('trade_for_team', 'user', `team=${mcSwapTeam},beam_amount=${beamAmount}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+
+    mcSwapQuote = null;
+    mcSwapInputValue = '';
+    mcSwapPrefilled = false;
+
+    const confirmed = await mcWaitForConfirmation(async () => {
+        await mcLoadState();
+        return mcState.contractState && mcState.contractState.total_trade_volume > prevVolume;
+    });
+
+    if (confirmed) {
+        mcTxProgressSuccess(`Bought ~${expectedTokens} ${teamName}!`);
+    } else {
+        mcTxProgressSuccess(`$${teamName} purchase sent!`);
+    }
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+// =========================================================================
+// How To Play (expandable)
+// =========================================================================
+
+function mcRenderHowToPlay() {
+    return `
+        <div class="mc-howto" id="mc-howto">
+            <div class="mc-howto-toggle" onclick="mcToggleHowTo()">
+                <div class="mc-howto-title">
+                    <span class="icon">&#128218;</span>
+                    How to Play
+                </div>
+                <span class="mc-howto-arrow">&#9660;</span>
+            </div>
+            <div class="mc-howto-content">
+                <div class="mc-howto-steps">
+                    <div class="mc-howto-step">
+                        <div class="mc-step-number">1</div>
+                        <div class="mc-step-title">Pick Your Team</div>
+                        <div class="mc-step-desc">Choose $CHAD or $GIGA. Each token has its own DEX pool on BEAM.</div>
+                    </div>
+                    <div class="mc-howto-step">
+                        <div class="mc-step-number">2</div>
+                        <div class="mc-step-title">Buy Your Token</div>
+                        <div class="mc-step-desc">Buy your team's token right here. ${mcState.contractState ? (mcState.contractState.trade_fee_bps / 100).toFixed(0) : '5'}% of every trade fuels the team's battle treasury = bigger burns!</div>
+                    </div>
+                    <div class="mc-howto-step">
+                        <div class="mc-step-number">3</div>
+                        <div class="mc-step-title">Watch the Battle</div>
+                        <div class="mc-step-desc">Every 24h, pools are compared. Loser treasury burned, winner tokens become more scarce.</div>
+                    </div>
+                </div>
+                <div class="mc-howto-bonus">
+                    &#9733; Run the checkpoint after a round ends and earn a ${mcState.contractState ? (mcState.contractState.checkpoint_fee_bps / 100).toFixed(0) : '5'}% caller fee!
+                </div>
+                <div class="mc-howto-whitepaper">
+                    <a href="docs/memeclash-whitepaper.pdf" target="_blank" class="mc-whitepaper-link">
+                        &#128220; Read the Whitepaper
+                    </a>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function mcToggleHowTo() {
+    const el = document.getElementById('mc-howto');
+    if (!el) return;
+    const isOpen = el.classList.contains('open');
+    el.classList.toggle('open');
+    localStorage.setItem('mc_howto_seen', isOpen ? '0' : '1');
+}
+
+function mcInitHowTo() {
+    const el = document.getElementById('mc-howto');
+    if (!el) return;
+    // Show by default on first visit, collapsed after that
+    const seen = localStorage.getItem('mc_howto_seen');
+    if (seen === null || seen === '0') {
+        el.classList.add('open');
+    }
+}
+
+// =========================================================================
+// Deposit Section (compact, not a tab)
+// =========================================================================
+
+function mcGetTokenBalance(assetId) {
+    return walletBalances[assetId]?.available || 0;
+}
+
+function mcRenderDeposit() {
+    const s = mcState.contractState;
+    const teamName = mcSelectedTeam === 0 ? 'CHAD' : 'GIGA';
+    const teamClass = mcSelectedTeam === 0 ? 'chad' : 'giga';
+    const assetId = mcSelectedTeam === 0 ? MC_CHAD_AID : MC_GIGA_AID;
+    const balanceGroth = mcGetTokenBalance(assetId);
+    const balanceDisplay = mcFormatAmount(balanceGroth);
+
+    return `
+        <div class="mc-deposit-section">
+            <h3>Boost Your Team</h3>
+            <div class="mc-deposit-desc">
+                Add extra tokens to your team's war chest. A bigger treasury means more tokens get burned when your team wins &mdash; making your remaining tokens more scarce and valuable. If your team loses, the treasury gets sold and burned anyway, reducing supply forever.
+            </div>
+            <div class="mc-deposit-detail">
+                <span class="mc-deposit-detail-icon">&#9889;</span>
+                Either way, tokens are burned &mdash; boosting scarcity for all holders.
+            </div>
+            <div class="mc-team-toggle">
+                <button id="mc-team-chad" class="${mcSelectedTeam === 0 ? 'active' : ''} chad-toggle" onclick="mcSelectTeam(0)">$CHAD</button>
+                <button id="mc-team-giga" class="${mcSelectedTeam === 1 ? 'active' : ''} giga-toggle" onclick="mcSelectTeam(1)">$GIGA</button>
+            </div>
+            <div class="mc-deposit-balance">
+                <span>Your $${teamName}:</span>
+                <span class="mc-deposit-balance-value ${teamClass}">${balanceDisplay} ${teamName}</span>
+            </div>
+            <div class="mc-input-row">
+                <input type="number" id="mc-deposit-amount" class="mc-input" placeholder="Amount of $${teamName}" min="0" step="0.01">
+                <button class="mc-btn mc-btn-primary mc-btn-sm" onclick="mcDeposit()">Boost</button>
+            </div>
+            <div class="mc-deposit-pct-row">
+                <button class="mc-deposit-pct-btn" onclick="mcDepositSetPct(5)">5%</button>
+                <button class="mc-deposit-pct-btn" onclick="mcDepositSetPct(10)">10%</button>
+                <button class="mc-deposit-pct-btn" onclick="mcDepositSetPct(20)">20%</button>
+                <button class="mc-deposit-pct-btn max" onclick="mcDepositSetPct(100)">MAX</button>
+            </div>
+        </div>
+    `;
+}
+
+let mcSelectedTeam = 0;
+
+function mcSelectTeam(team) {
+    mcSelectedTeam = team;
+    const chadBtn = document.getElementById('mc-team-chad');
+    const gigaBtn = document.getElementById('mc-team-giga');
+    if (chadBtn) chadBtn.className = team === 0 ? 'active chad-toggle' : 'chad-toggle';
+    if (gigaBtn) gigaBtn.className = team === 1 ? 'active giga-toggle' : 'giga-toggle';
+
+    // Update balance display and input placeholder
+    const teamName = team === 0 ? 'CHAD' : 'GIGA';
+    const teamClass = team === 0 ? 'chad' : 'giga';
+    const assetId = team === 0 ? MC_CHAD_AID : MC_GIGA_AID;
+    const balanceGroth = mcGetTokenBalance(assetId);
+    const balanceDisplay = mcFormatAmount(balanceGroth);
+
+    const balLabel = document.querySelector('.mc-deposit-balance');
+    if (balLabel) {
+        balLabel.innerHTML = `<span>Your $${teamName}:</span><span class="mc-deposit-balance-value ${teamClass}">${balanceDisplay} ${teamName}</span>`;
+    }
+    const input = document.getElementById('mc-deposit-amount');
+    if (input) {
+        input.placeholder = `Amount of $${teamName}`;
+        input.value = '';
+    }
+}
+
+function mcDepositSetPct(pct) {
+    const assetId = mcSelectedTeam === 0 ? MC_CHAD_AID : MC_GIGA_AID;
+    const balanceGroth = mcGetTokenBalance(assetId);
+    if (balanceGroth <= 0) {
+        mcToast('No tokens available');
+        return;
+    }
+    const amount = Math.floor(balanceGroth * pct / 100);
+    const val = amount / 1e8;
+    const input = document.getElementById('mc-deposit-amount');
+    if (input) input.value = val > 0 ? val.toFixed(2).replace(/\.?0+$/, '') : '';
+
+    // Highlight active pct button
+    document.querySelectorAll('.mc-deposit-pct-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+// =========================================================================
+// Lifetime Stats
+// =========================================================================
+
+function mcRenderLifetimeStats() {
+    const s = mcState.contractState;
+    if (!s) return '';
+
+    return `
+        <div class="mc-section-title">Lifetime Stats</div>
+        <div class="mc-stats-grid">
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">Rounds</div>
+                <div class="mc-stat-value">${s.total_rounds || 0}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">CHAD Wins</div>
+                <div class="mc-stat-value chad">${s.chad_wins || 0}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">GIGA Wins</div>
+                <div class="mc-stat-value giga">${s.giga_wins || 0}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">Draws</div>
+                <div class="mc-stat-value">${s.draws || 0}</div>
+            </div>
+        </div>
+        <div class="mc-stats-grid">
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">CHAD Burned</div>
+                <div class="mc-stat-value chad">${mcFormatAmount(s.total_burned0)}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">GIGA Burned</div>
+                <div class="mc-stat-value giga">${mcFormatAmount(s.total_burned1)}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">Trade Volume</div>
+                <div class="mc-stat-value">${mcFormatAmount(s.total_trade_volume)} BEAM</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">Round Duration</div>
+                <div class="mc-stat-value">${mcBlocksToTime(s.round_duration)}</div>
+            </div>
+        </div>
+        <div class="mc-stats-grid">
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">CHAD Trade Fees</div>
+                <div class="mc-stat-value chad">${mcFormatAmount(s.total_trade_fees0)}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">GIGA Trade Fees</div>
+                <div class="mc-stat-value giga">${mcFormatAmount(s.total_trade_fees1)}</div>
+            </div>
+            <div class="mc-stat-card">
+                <div class="mc-stat-label">Fee Split</div>
+                <div class="mc-stat-value" style="font-size: 12px;">${s.burn_bps/100}% burn / ${s.checkpoint_fee_bps/100}% caller / ${s.fomo_buyback_bps/100}% Ecosystem</div>
+            </div>
+        </div>
+    `;
+}
+
+// =========================================================================
+// Round History
+// =========================================================================
+
+function mcRenderHistorySection() {
+    const history = mcState.history;
+    if (!history || history.length === 0) {
+        return `
+            <div class="mc-history-section">
+                <div class="mc-section-title">Round History</div>
+                <div class="mc-empty" style="padding: 30px;">No rounds completed yet</div>
+            </div>
+        `;
+    }
+
+    const rows = [...history].reverse().map(r => {
+        const winner = r.winner;
+        const isActive = r.round_id === (mcState.currentRound?.round_id);
+        const isFinalized = r.status === 2;
+        return `
+            <tr>
+                <td style="font-weight: 700; font-family: var(--font-mono);">#${r.round_id}</td>
+                <td>
+                    ${isActive && !isFinalized
+                        ? '<span class="mc-winner-badge active-round">ACTIVE</span>'
+                        : `<span class="mc-winner-badge ${mcWinnerClass(winner)}">${mcWinnerLabel(winner)}</span>`
+                    }
+                </td>
+                <td style="font-family: var(--font-mono); color: var(--chad-color);">${mcFormatAmount(r.treasury0)}</td>
+                <td style="font-family: var(--font-mono); color: var(--giga-color);">${mcFormatAmount(r.treasury1)}</td>
+                <td style="font-family: var(--font-mono);">${r.winner_burned ? mcFormatAmount(r.winner_burned) : '---'}</td>
+                <td style="font-family: var(--font-mono);">${r.beam_received ? mcFormatAmount(r.beam_received) + ' BEAM' : '---'}</td>
+                <td style="font-family: var(--font-mono);">${r.caller_fee ? mcFormatAmount(r.caller_fee) : '---'}</td>
+            </tr>
+        `;
+    }).join('');
+
+    return `
+        <div class="mc-history-section">
+            <div class="mc-section-title">Round History</div>
+            <div class="mc-history-scroll">
+                <table class="mc-history-table">
+                    <thead>
+                        <tr>
+                            <th>Round</th>
+                            <th>Winner</th>
+                            <th>CHAD Treasury</th>
+                            <th>GIGA Treasury</th>
+                            <th>Burned</th>
+                            <th>BEAM Received</th>
+                            <th>Caller Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+// =========================================================================
+// Contract ID bar (subtle, at bottom)
+// =========================================================================
+
+function mcRenderContractBar() {
+    return `
+        <div class="mc-contract-bar">
+            <span>Contract:</span>
+            <code onclick="navigator.clipboard.writeText('${MEMECLASH_CID}');mcToast('Contract ID copied')" title="Click to copy">${MEMECLASH_CID.substring(0, 12)}...${MEMECLASH_CID.substring(52)}</code>
+        </div>
+    `;
+}
+
+// =========================================================================
+// Actions
+// =========================================================================
+
+async function mcDeposit() {
+    const amountStr = document.getElementById('mc-deposit-amount')?.value;
+    const amount = mcParseAmount(amountStr);
+    if (amount <= 0) {
+        mcToast('Enter a valid amount');
+        return;
+    }
+    const teamName = mcSelectedTeam === 0 ? 'CHAD' : 'GIGA';
+    mcShowTxProgress(`Depositing to ${teamName}`, `${amountStr} tokens`, 'Sending transaction...');
+
+    const res = await mcTx('deposit_tokens', 'user', `team=${mcSelectedTeam},amount=${amount}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+
+    await mcWaitForConfirmation(null, 10, 3000);
+    mcTxProgressSuccess(`Deposited to ${teamName} treasury!`);
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+async function mcRunCheckpoint(roundId) {
+    mcShowTxProgress('Running Checkpoint', `Round #${roundId}`, 'Executing trades & burns...');
+
+    const res = await mcTx('run_checkpoint', 'user', `round_id=${roundId}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+
+    const confirmed = await mcWaitForConfirmation(async () => {
+        const r = await mcCall('view_current_round', 'user');
+        return r && r.current_round && r.current_round.phase === 'finalized';
+    }, 25, 3000);
+
+    if (confirmed) {
+        const r = mcState.currentRound;
+        await mcLoadCurrentRound();
+        const winner = mcState.currentRound?.winner;
+        const winnerName = winner === 0 ? 'CHAD' : winner === 1 ? 'GIGA' : 'DRAW';
+        mcTxProgressSuccess(`Checkpoint complete! ${winnerName} wins!`);
+    } else {
+        mcTxProgressSuccess('Checkpoint submitted!');
+    }
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+async function mcStartRound() {
+    const prevRound = mcState.contractState?.current_round || 0;
+    mcShowTxProgress('Starting New Round', '', 'Sending transaction...');
+
+    const res = await mcTx('start_round', 'user');
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+
+    const confirmed = await mcWaitForConfirmation(async () => {
+        await mcLoadState();
+        return mcState.contractState && mcState.contractState.current_round > prevRound;
+    });
+
+    if (confirmed) {
+        mcTxProgressSuccess(`Round #${mcState.contractState.current_round} started!`);
+    } else {
+        mcTxProgressSuccess('New round submitted!');
+    }
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+async function mcWithdraw() {
+    const p = mcState.payout;
+    if (!p) return;
+
+    let parts = [];
+    if (p.beam > 0) parts.push(`${mcFormatAmount(p.beam)} BEAM`);
+    if (p.token0 > 0) parts.push(`${mcFormatAmount(p.token0)} CHAD`);
+    if (p.token1 > 0) parts.push(`${mcFormatAmount(p.token1)} GIGA`);
+
+    mcShowTxProgress('Withdrawing', parts.join(' + '), 'Sending transaction...');
+
+    if (p.beam > 0) {
+        const res = await mcTx('withdraw', 'user', `amount=${p.beam},asset_id=0`);
+        if (res.error) { mcTxProgressError(res.error); return; }
+    }
+
+    if (p.token0 > 0 && mcState.contractState) {
+        mcUpdateTxProgress('Withdrawing CHAD...', 40);
+        await mcTx('withdraw', 'user', `amount=${p.token0},asset_id=${mcState.contractState.token0}`);
+    }
+
+    if (p.token1 > 0 && mcState.contractState) {
+        mcUpdateTxProgress('Withdrawing GIGA...', 70);
+        await mcTx('withdraw', 'user', `amount=${p.token1},asset_id=${mcState.contractState.token1}`);
+    }
+
+    mcTxProgressSuccess('Withdrawal complete!');
+    setTimeout(() => mcLoadAll(), 3000);
+}
+
+// =========================================================================
+// Admin Panel (visible only when is_admin == 1)
+// =========================================================================
+
+function mcRenderAdminPanel() {
+    const s = mcState.contractState;
+    if (!s || !s.is_admin) return '';
+
+    return `
+        <div class="mc-admin-section">
+            <div class="mc-admin-toggle" onclick="mcToggleAdmin()">
+                <span class="mc-admin-icon">&#9881;</span>
+                <span>Admin Panel</span>
+                <span class="mc-howto-arrow">${mcAdminOpen ? '&#9650;' : '&#9660;'}</span>
+            </div>
+            <div class="mc-admin-content" style="display: ${mcAdminOpen ? 'block' : 'none'}">
+                ${mcRenderAdminStatus(s)}
+                ${mcRenderAdminBalances(s)}
+                ${mcRenderAdminSettings(s)}
+                ${mcRenderAdminFees(s)}
+                ${mcRenderAdminActions()}
+            </div>
+        </div>
+    `;
+}
+
+function mcRenderAdminStatus(s) {
+    return `
+        <div class="mc-admin-group">
+            <div class="mc-admin-group-title">Contract Status</div>
+            <div class="mc-admin-kv">
+                <span>CID:</span><code>${MEMECLASH_CID.substring(0, 20)}...</code>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Current Round:</span><span>${s.current_round || 0}</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Round Duration:</span><span>${s.round_duration} blocks (${mcBlocksToTime(s.round_duration)})</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Trade Fee:</span><span>${s.trade_fee_bps || 500} bps (${((s.trade_fee_bps || 500) / 100).toFixed(1)}%)</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Checkpoint Fee:</span><span>${s.checkpoint_fee_bps} bps</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Ecosystem:</span><span>${s.fomo_buyback_bps} bps</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Burn:</span><span>${s.burn_bps} bps</span>
+            </div>
+        </div>
+    `;
+}
+
+function mcRenderAdminBalances(s) {
+    const r = mcState.currentRound;
+    const t0 = r ? (r.treasury0 || 0) : 0;
+    const t1 = r ? (r.treasury1 || 0) : 0;
+    return `
+        <div class="mc-admin-group">
+            <div class="mc-admin-group-title">Contract Balances</div>
+            <div class="mc-admin-kv">
+                <span>Admin FOMO Balance:</span><span style="color: #f59e0b; font-weight: 700;">${mcFormatAmount(s.owner_fees)} FOMO</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>CHAD Treasury (Round):</span><span style="color: var(--chad-color);">${mcFormatAmount(t0)} CHAD</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>GIGA Treasury (Round):</span><span style="color: var(--giga-color);">${mcFormatAmount(t1)} GIGA</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Total CHAD Burned:</span><span>${mcFormatAmount(s.total_burned0)}</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Total GIGA Burned:</span><span>${mcFormatAmount(s.total_burned1)}</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Total FOMO Burned:</span><span>${mcFormatAmount(s.total_fomo_burned || 0)}</span>
+            </div>
+            <div class="mc-admin-kv">
+                <span>Total Ecosystem BEAM:</span><span>${mcFormatAmount(s.total_fomo_buyback)} BEAM</span>
+            </div>
+        </div>
+    `;
+}
+function mcRenderAdminSettings(s) {
+    return `
+        <div class="mc-admin-group">
+            <div class="mc-admin-group-title">Update Settings</div>
+            <div class="mc-admin-form-row">
+                <label>Round Duration (blocks):</label>
+                <input type="number" id="mc-admin-duration" class="mc-input mc-input-sm" placeholder="${s.round_duration}" value="">
+            </div>
+            <div class="mc-admin-form-row">
+                <label>Trade Fee (bps):</label>
+                <input type="number" id="mc-admin-trade-fee" class="mc-input mc-input-sm" placeholder="${s.trade_fee_bps || 500}" value="">
+            </div>
+            <div class="mc-admin-form-row">
+                <label>Checkpoint Fee (bps):</label>
+                <input type="number" id="mc-admin-cp-fee" class="mc-input mc-input-sm" placeholder="${s.checkpoint_fee_bps}" value="">
+            </div>
+            <div class="mc-admin-form-row">
+                <label>Ecosystem (bps):</label>
+                <input type="number" id="mc-admin-fomo-bps" class="mc-input mc-input-sm" placeholder="${s.fomo_buyback_bps}" value="">
+            </div>
+            <div class="mc-admin-form-row">
+                <label>Burn (bps):</label>
+                <input type="number" id="mc-admin-burn-bps" class="mc-input mc-input-sm" placeholder="${s.burn_bps}" value="">
+            </div>
+            <button class="mc-btn mc-btn-primary mc-btn-sm" onclick="mcAdminUpdateSettings()">Update Settings</button>
+        </div>
+    `;
+}
+
+function mcRenderAdminFees(s) {
+    return `
+        <div class="mc-admin-group">
+            <div class="mc-admin-group-title">Withdraw FOMO Fees</div>
+            <div class="mc-admin-kv">
+                <span>Withdrawable FOMO:</span><span style="color: #f59e0b; font-weight: 700;">${mcFormatAmount(s.owner_fees)} FOMO</span>
+            </div>
+            <div class="mc-admin-form-row">
+                <label>FOMO amount:</label>
+                <input type="number" id="mc-admin-withdraw-amt" class="mc-input mc-input-sm" placeholder="Amount in FOMO">
+            </div>
+            <button class="mc-btn mc-btn-primary mc-btn-sm" onclick="mcAdminWithdrawFees()">Withdraw FOMO</button>
+        </div>
+    `;
+}
+
+function mcRenderAdminActions() {
+    return `
+        <div class="mc-admin-group">
+            <div class="mc-admin-group-title">Admin Actions</div>
+            <div class="mc-admin-form-row">
+                <label>Force End Round ID:</label>
+                <input type="number" id="mc-admin-force-round" class="mc-input mc-input-sm" placeholder="Round ID">
+                <button class="mc-btn mc-btn-gold mc-btn-sm" onclick="mcAdminForceEndRound()">Force End</button>
+            </div>
+            <div class="mc-admin-form-row">
+                <label>Emergency Withdraw Asset ID:</label>
+                <input type="number" id="mc-admin-emerg-asset" class="mc-input mc-input-sm" placeholder="Asset ID">
+            </div>
+            <div class="mc-admin-form-row">
+                <label>Emergency Withdraw Amount:</label>
+                <input type="number" id="mc-admin-emerg-amount" class="mc-input mc-input-sm" placeholder="Amount">
+                <button class="mc-btn mc-btn-gold mc-btn-sm" onclick="mcAdminEmergencyWithdraw()">Emergency Withdraw</button>
+            </div>
+        </div>
+    `;
+}
+
+function mcToggleAdmin() {
+    mcAdminOpen = !mcAdminOpen;
+    const content = document.querySelector('.mc-admin-content');
+    const arrow = document.querySelector('.mc-admin-toggle .mc-howto-arrow');
+    if (content) content.style.display = mcAdminOpen ? 'block' : 'none';
+    if (arrow) arrow.innerHTML = mcAdminOpen ? '&#9650;' : '&#9660;';
+}
+
+async function mcAdminUpdateSettings() {
+    const duration = document.getElementById('mc-admin-duration')?.value || '0';
+    const tradeFee = document.getElementById('mc-admin-trade-fee')?.value || '0';
+    const cpFee = document.getElementById('mc-admin-cp-fee')?.value || '0';
+    const fomoBps = document.getElementById('mc-admin-fomo-bps')?.value || '0';
+    const burnBps = document.getElementById('mc-admin-burn-bps')?.value || '0';
+
+    mcShowTxProgress('Update Settings', '', 'Sending transaction...');
+    const res = await mcTx('update_settings', 'manager',
+        `round_duration=${duration},checkpoint_fee_bps=${cpFee},fomo_buyback_bps=${fomoBps},burn_bps=${burnBps},trade_fee_bps=${tradeFee}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+    await mcWaitForConfirmation(null, 10, 3000);
+    mcTxProgressSuccess('Settings updated!');
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+async function mcAdminWithdrawFees() {
+    const amtStr = document.getElementById('mc-admin-withdraw-amt')?.value;
+    const amount = mcParseAmount(amtStr);
+    if (amount <= 0) {
+        mcToast('Enter a valid amount');
+        return;
+    }
+    mcShowTxProgress('Withdraw Fees', `${amtStr} FOMO`, 'Sending transaction...');
+    const res = await mcTx('withdraw_fees', 'manager', `amount=${amount}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+    await mcWaitForConfirmation(null, 10, 3000);
+    mcTxProgressSuccess('Fees withdrawn!');
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+async function mcAdminForceEndRound() {
+    const roundId = document.getElementById('mc-admin-force-round')?.value;
+    if (!roundId) {
+        mcToast('Enter a round ID');
+        return;
+    }
+    mcShowTxProgress('Force End Round', `Round #${roundId}`, 'Sending transaction...');
+    const res = await mcTx('force_end_round', 'manager', `round_id=${roundId}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+    await mcWaitForConfirmation(null, 10, 3000);
+    mcTxProgressSuccess('Round force-ended!');
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+async function mcAdminEmergencyWithdraw() {
+    const assetId = document.getElementById('mc-admin-emerg-asset')?.value;
+    const amtStr = document.getElementById('mc-admin-emerg-amount')?.value;
+    const amount = mcParseAmount(amtStr);
+    if (!assetId || amount <= 0) {
+        mcToast('Enter asset ID and amount');
+        return;
+    }
+    mcShowTxProgress('Emergency Withdraw', `Asset ${assetId}`, 'Sending transaction...');
+    const res = await mcTx('emergency_withdraw', 'manager', `asset_id=${assetId},amount=${amount}`);
+    if (res.error) {
+        mcTxProgressError(res.error);
+        return;
+    }
+
+    mcUpdateTxProgress('Waiting for confirmation...', 15);
+    mcStartTxProgressTimer();
+    await mcWaitForConfirmation(null, 10, 3000);
+    mcTxProgressSuccess('Emergency withdrawal complete!');
+    setTimeout(() => mcLoadAll(), 1500);
+}
+
+// =========================================================================
+// Transaction Progress Bar (matches Fuddle pattern)
+// =========================================================================
+
+let _mcTxProgressTimer = null;
+let _mcTxProgressPct = 0;
+let _mcTxLastTxId = null;
+
+function mcShowTxProgress(title, detail, stepText) {
+    mcHideTxProgress();
+    _mcTxProgressPct = 5;
+
+    const bar = document.createElement('div');
+    bar.className = 'mc-tx-bar';
+    bar.id = 'mc-tx-progress-overlay';
+
+    bar.innerHTML = `
+        <div class="mc-tx-bar-fill" id="mc-txp-bar" style="width:5%"></div>
+        <div class="mc-tx-bar-content">
+            <div class="mc-tx-bar-left">
+                <div class="mc-tx-bar-spinner" id="mc-txp-spinner"></div>
+                <div class="mc-tx-bar-info">
+                    <div class="mc-tx-bar-title" id="mc-txp-title">${title}</div>
+                    <div class="mc-tx-bar-text" id="mc-txp-text">${stepText || 'Sending transaction...'}</div>
+                </div>
+            </div>
+            <button class="mc-tx-bar-close" onclick="mcHideTxProgress()" title="Dismiss">&times;</button>
+        </div>
+    `;
+
+    document.body.appendChild(bar);
+    requestAnimationFrame(() => bar.classList.add('visible'));
+}
+
+function mcUpdateTxProgress(text, pct) {
+    const bar = document.getElementById('mc-txp-bar');
+    const txt = document.getElementById('mc-txp-text');
+    if (bar && pct != null) {
+        _mcTxProgressPct = pct;
+        bar.style.width = pct + '%';
+    }
+    if (txt && text) txt.textContent = text;
+}
+
+function mcStartTxProgressTimer() {
+    mcStopTxProgressTimer();
+    _mcTxProgressTimer = setInterval(() => {
+        if (_mcTxProgressPct < 90) {
+            _mcTxProgressPct += 1.5;
+            const elapsed = Math.round((_mcTxProgressPct - 5) / 1.3);
+            mcUpdateTxProgress(`Confirming... ${elapsed}s`, _mcTxProgressPct);
+        }
+    }, 1000);
+}
+
+function mcStopTxProgressTimer() {
+    if (_mcTxProgressTimer) {
+        clearInterval(_mcTxProgressTimer);
+        _mcTxProgressTimer = null;
+    }
+}
+
+function mcHideTxProgress() {
+    mcStopTxProgressTimer();
+    _mcTxLastTxId = null;
+    const el = document.getElementById('mc-tx-progress-overlay');
+    if (el) {
+        el.classList.remove('visible');
+        el.classList.add('hiding');
+        setTimeout(() => el.remove(), 300);
+    }
+}
+
+function mcTxProgressSuccess(msg) {
+    mcStopTxProgressTimer();
+    const el = document.getElementById('mc-tx-progress-overlay');
+    if (el) el.classList.add('success');
+    const spinner = document.getElementById('mc-txp-spinner');
+    if (spinner) spinner.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z"/></svg>';
+    mcUpdateTxProgress(msg || 'Confirmed!', 100);
+    setTimeout(() => mcHideTxProgress(), 2500);
+}
+
+function mcTxProgressError(msg) {
+    mcStopTxProgressTimer();
+    _mcTxLastTxId = null;
+    const el = document.getElementById('mc-tx-progress-overlay');
+    if (!el) return;
+    el.classList.add('error');
+    const spinner = document.getElementById('mc-txp-spinner');
+    if (spinner) spinner.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.7 7.3a1 1 0 00-1.4 1.4L8.6 10l-1.3 1.3a1 1 0 101.4 1.4L10 11.4l1.3 1.3a1 1 0 001.4-1.4L11.4 10l1.3-1.3a1 1 0 00-1.4-1.4L10 8.6 8.7 7.3z"/></svg>';
+    const title = document.getElementById('mc-txp-title');
+    if (title) title.textContent = 'Transaction Failed';
+    mcUpdateTxProgress(msg || 'Unknown error', _mcTxProgressPct);
+    setTimeout(() => mcHideTxProgress(), 5000);
+}
+
+// Poll tx_list for recent failures
+async function mcCheckTxFailed() {
+    if (!connector || !connector.isConnected()) return null;
+    try {
+        const txList = await connector.getTxList();
+        const allTxs = Array.isArray(txList) ? txList : (txList?.result || []);
+        for (const tx of allTxs.slice(0, 5)) {
+            if (tx.status === 4) { // 4 = Failed only (5 = Registering, not a failure)
+                const age = Date.now() / 1000 - tx.create_time;
+                if (age < 120) return tx.failure_reason || 'Transaction failed on-chain';
+            }
+        }
+    } catch (e) { /* ignore */ }
+    return null;
+}
+
+// Wait for tx confirmation by polling contract state change
+async function mcWaitForConfirmation(checkFn, maxAttempts, intervalMs) {
+    maxAttempts = maxAttempts || 20;
+    intervalMs = intervalMs || 3000;
+    for (let i = 0; i < maxAttempts; i++) {
+        await new Promise(r => setTimeout(r, intervalMs));
+
+        // Check for on-chain failure every 3rd poll
+        if (i > 0 && i % 3 === 0) {
+            const failReason = await mcCheckTxFailed();
+            if (failReason) {
+                mcTxProgressError(typeof failReason === 'string' ? failReason : 'Transaction failed');
+                return false;
+            }
+        }
+
+        if (checkFn) {
+            const result = await checkFn();
+            if (result) return true;
+        }
+    }
+    return false;
+}
+
+// =========================================================================
+// Transaction History Table — Compact Card Style
+// =========================================================================
+
+let mcTxPollTimer = null;
+
+function mcTimeAgo(timestamp) {
+    if (!timestamp) return '';
+    const diff = Math.floor(Date.now() / 1000 - timestamp);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+    if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
+    return new Date(timestamp * 1000).toLocaleDateString();
+}
+
+function mcTxStatusInfo(walletStatus) {
+    if (walletStatus === 3) return { text: 'Confirmed', css: 'mc-tx-success', dot: '#10b981' };
+    if (walletStatus === 4) return { text: 'Failed',    css: 'mc-tx-failed',  dot: '#ef4444' };
+    if (walletStatus === 2) return { text: 'Canceled',  css: 'mc-tx-cancelled', dot: '#64748b' };
+    return { text: 'Pending', css: 'mc-tx-pending', dot: '#f59e0b' };
+}
+
+// Parse tx into structured data: { label, icon, team, amounts, beamSpent, tokensReceived }
+function mcParseTxDetails(tx) {
+    const comment = (tx.comment || '').toLowerCase();
+    const amounts = tx.invoke_data?.[0]?.amounts || [];
+    const isFailed = tx.status === 4 || tx.status === 2;
+
+    // Detect team from amounts
+    const chadAmount = amounts.find(a => a.asset_id === MC_CHAD_AID);
+    const gigaAmount = amounts.find(a => a.asset_id === MC_GIGA_AID);
+    const beamAmount = amounts.find(a => a.asset_id === 0);
+    const fomoAmount = amounts.find(a => a.asset_id === 174);
+    const team = chadAmount ? 'chad' : gigaAmount ? 'giga' : null;
+    const tokenAmount = chadAmount || gigaAmount;
+    const tokenSym = chadAmount ? 'CHAD' : gigaAmount ? 'GIGA' : null;
+
+    let result = { label: '', sublabel: '', icon: '', team: null, amountMain: '', amountSub: '' };
+
+    // Buy (trade_for_team)
+    if (comment.includes('trade_for_team') || comment.includes('buy') ||
+        (beamAmount && beamAmount.amount > 0 && tokenAmount && tokenAmount.amount < 0)) {
+        result.label = `Buy $${tokenSym || 'Tokens'}`;
+        result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11H9v-2h2v2zm0-4H9V5h2v4z"/></svg>';
+        result.team = team;
+        if (!isFailed && tokenAmount) {
+            result.amountMain = `+${mcFormatAmount(Math.abs(tokenAmount.amount))} ${tokenSym}`;
+        }
+        if (beamAmount) {
+            result.amountSub = `-${mcFormatAmount(Math.abs(beamAmount.amount))} BEAM`;
+        }
+        if (isFailed) { result.amountMain = ''; result.amountSub = beamAmount ? `${mcFormatAmount(Math.abs(beamAmount.amount))} BEAM` : ''; }
+        return result;
+    }
+
+    // Deposit
+    if (comment.includes('deposit')) {
+        result.label = `Deposit to ${tokenSym || 'Treasury'}`;
+        result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M3 10a7 7 0 1114 0 7 7 0 01-14 0zm8-3a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>';
+        result.team = team;
+        if (tokenAmount) result.amountMain = `${mcFormatAmount(Math.abs(tokenAmount.amount))} ${tokenSym}`;
+        return result;
+    }
+
+    // Checkpoint
+    if (comment.includes('checkpoint')) {
+        result.label = 'Run Checkpoint';
+        result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.381z"/></svg>';
+        if (beamAmount && beamAmount.amount < 0) result.amountMain = `+${mcFormatAmount(Math.abs(beamAmount.amount))} BEAM`;
+        return result;
+    }
+
+    // Start Round
+    if (comment.includes('start_round')) {
+        result.label = 'Start Round';
+        result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>';
+        return result;
+    }
+
+    // Withdraw
+    if (comment.includes('withdraw')) {
+        result.label = 'Withdraw';
+        result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path fill-rule="evenodd" d="M3 10a7 7 0 1114 0 7 7 0 01-14 0zm8 1V7a1 1 0 10-2 0v4a1 1 0 001 1h3a1 1 0 100-2h-2z" clip-rule="evenodd"/></svg>';
+        let parts = [];
+        amounts.forEach(a => {
+            if (a.amount < 0) {
+                let sym = a.asset_id === 0 ? 'BEAM' : a.asset_id === MC_CHAD_AID ? 'CHAD' : a.asset_id === MC_GIGA_AID ? 'GIGA' : a.asset_id === 174 ? 'FOMO' : `#${a.asset_id}`;
+                parts.push(`+${mcFormatAmount(Math.abs(a.amount))} ${sym}`);
+            }
+        });
+        result.amountMain = parts[0] || '';
+        result.amountSub = parts.slice(1).join(', ');
+        return result;
+    }
+
+    // Admin actions
+    if (comment.includes('update_settings')) { result.label = 'Update Settings'; result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>'; return result; }
+    if (comment.includes('force_end'))       { result.label = 'Force End Round'; result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>'; return result; }
+    if (comment.includes('emergency'))       { result.label = 'Emergency Withdraw'; result.icon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>'; return result; }
+
+    // Fallback: infer from amounts
+    if (beamAmount && beamAmount.amount > 0 && tokenAmount && tokenAmount.amount < 0) {
+        result.label = `Buy $${tokenSym}`;
+        result.team = team;
+        if (!isFailed) result.amountMain = `+${mcFormatAmount(Math.abs(tokenAmount.amount))} ${tokenSym}`;
+        result.amountSub = `-${mcFormatAmount(Math.abs(beamAmount.amount))} BEAM`;
+        if (isFailed) { result.amountMain = ''; }
+        return result;
+    }
+    if (amounts.some(a => a.amount < 0) && !beamAmount) {
+        result.label = 'Withdraw';
+        amounts.forEach(a => { if (a.amount < 0) { let s = a.asset_id === 0 ? 'BEAM' : a.asset_id === MC_CHAD_AID ? 'CHAD' : a.asset_id === MC_GIGA_AID ? 'GIGA' : `#${a.asset_id}`; result.amountMain = `+${mcFormatAmount(Math.abs(a.amount))} ${s}`; } });
+        return result;
+    }
+
+    // Generic
+    if (amounts.length > 0) {
+        result.label = 'Contract Call';
+        const a = amounts[0];
+        let sym = a.asset_id === 0 ? 'BEAM' : a.asset_id === MC_CHAD_AID ? 'CHAD' : a.asset_id === MC_GIGA_AID ? 'GIGA' : `#${a.asset_id}`;
+        result.amountMain = `${mcFormatAmount(Math.abs(a.amount))} ${sym}`;
+    } else {
+        result.label = 'Contract Call';
+    }
+    return result;
+}
+
+function mcRenderTxSection() {
+    return `
+        <div class="mc-tx-section">
+            <div class="mc-section-title">Recent Transactions</div>
+            <div id="mc-tx-table"><div class="mc-tx-empty">Loading transactions...</div></div>
+        </div>
+    `;
+}
+
+async function mcLoadTxTable() {
+    const container = document.getElementById('mc-tx-table');
+    if (!container) return;
+    if (!connector || !connector.isConnected()) {
+        container.innerHTML = '<div class="mc-tx-empty">Wallet not connected</div>';
+        return;
+    }
+    try {
+        const txList = await connector.getTxList();
+        const allTxs = Array.isArray(txList) ? txList : (txList?.result || []);
+
+        // Filter for MemeClash contract txs
+        const mcTxs = allTxs.filter(tx =>
+            tx.invoke_data && tx.invoke_data.some(d =>
+                d.contract_id === MEMECLASH_CID
+            )
+        );
+
+        if (mcTxs.length === 0) {
+            container.innerHTML = '<div class="mc-tx-empty">No MemeClash transactions yet</div>';
+            return;
+        }
+
+        // Auto-poll while any pending
+        const hasPending = mcTxs.some(tx => tx.status <= 1 || tx.status >= 5);
+        if (hasPending) mcStartTxPolling();
+        else mcStopTxPolling();
+
+        container.innerHTML = '';
+        mcTxs.slice(0, 15).forEach(tx => {
+            const status = mcTxStatusInfo(tx.status);
+            const details = mcParseTxDetails(tx);
+            const timeAgo = mcTimeAgo(tx.create_time);
+            const txId = tx.txId || '';
+            const isFailed = tx.status === 4;
+            const teamCls = details.team === 'chad' ? 'mc-tx-team-chad' : details.team === 'giga' ? 'mc-tx-team-giga' : '';
+
+            const row = document.createElement('div');
+            row.className = `mc-tx-row ${status.css}`;
+            row.innerHTML = `
+                <div class="mc-tx-dot ${teamCls}" style="--dot-color: ${status.dot}">
+                    ${details.icon || '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16z"/></svg>'}
+                </div>
+                <div class="mc-tx-info">
+                    <div class="mc-tx-label">${details.label}${isFailed ? ' <span class="mc-tx-fail-tag">Failed</span>' : ''}</div>
+                    <div class="mc-tx-meta">
+                        <span>${timeAgo}</span>${txId ? `<span class="mc-tx-id" title="Click to copy TX ID" onclick="event.stopPropagation();navigator.clipboard.writeText('${txId}');mcToast('TX ID copied')">${txId.slice(0, 6)}..${txId.slice(-4)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="mc-tx-right">
+                    ${details.amountMain ? `<div class="mc-tx-amount-main ${isFailed ? 'failed' : (details.amountMain.startsWith('+') ? 'in' : 'out')}">${details.amountMain}</div>` : `<span class="mc-tx-badge ${status.css}">${status.text}</span>`}
+                    ${details.amountSub ? `<div class="mc-tx-amount-sub">${details.amountSub}</div>` : ''}
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    } catch (e) {
+        console.error('[MemeClash] Failed to load txs:', e);
+        container.innerHTML = '<div class="mc-tx-empty">Could not load transactions</div>';
+    }
+}
+
+function mcStartTxPolling() {
+    if (mcTxPollTimer) return;
+    mcTxPollTimer = setInterval(() => mcLoadTxTable(), 10000);
+}
+
+function mcStopTxPolling() {
+    if (mcTxPollTimer) {
+        clearInterval(mcTxPollTimer);
+        mcTxPollTimer = null;
+    }
+}
+
+// =========================================================================
+// Toast helper
+// =========================================================================
+
+function mcToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'mc-toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('visible'));
+    setTimeout(() => { t.classList.remove('visible'); setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+// =========================================================================
+// Init / Cleanup
+// =========================================================================
+
+// =========================================================================
+// Standalone dApp: Wallet balance, shader loading, init
+// =========================================================================
+
+async function refreshWalletBalance() {
+    if (!connector || !connector.isConnected()) return;
+    try {
+        const status = await connector.getWalletStatus();
+        walletBalances = {};
+        walletBalances[0] = { available: status.available || 0 };
+        if (status.totals && Array.isArray(status.totals)) {
+            status.totals.forEach(t => {
+                walletBalances[t.asset_id] = { available: t.available || 0 };
+            });
+        }
+    } catch (e) {
+        console.error('[MemeClash] Failed to refresh balance:', e);
+    }
+}
+
+async function loadShaders() {
+    try {
+        const [mcResp, ammResp] = await Promise.all([
+            fetch('shaders/memeclash_app.wasm'),
+            fetch('shaders/amm_app.wasm')
+        ]);
+        const [mcBuf, ammBuf] = await Promise.all([
+            mcResp.arrayBuffer(),
+            ammResp.arrayBuffer()
+        ]);
+        mcShader = new Uint8Array(mcBuf);
+        ammShader = new Uint8Array(ammBuf);
+        console.log('[MemeClash] Shaders loaded:', mcShader.length, 'bytes (mc),', ammShader.length, 'bytes (amm)');
+    } catch (e) {
+        console.error('[MemeClash] Failed to load shaders:', e);
+    }
+}
+
+async function init() {
+    console.log('[MemeClash] Initializing...');
+
+    // Render UI immediately (preview mode, no data)
+    mcRender();
+
+    connector = new BeamDappConnector({
+        appName: 'MemeClash',
+        autoReconnect: true,
+        showLoader: false,
+        debug: true
+    });
+
+    connector.on('connected', async () => {
+        console.log('[MemeClash] Wallet connected');
+        await loadShaders();
+        await refreshWalletBalance();
+        mcSwapPrefilled = false;
+        mcSwapInputValue = '';
+        mcLoadAll().then(() => {
+            const input = document.getElementById('mc-swap-amount');
+            if (input && input.value) {
+                mcOnSwapInput();
+            }
+        });
+        mcState.refreshInterval = setInterval(() => {
+            mcLoadAll();
+        }, 30000);
+    });
+
+    connector.on('disconnected', () => {
+        console.log('[MemeClash] Wallet disconnected');
+        if (mcState.refreshInterval) {
+            clearInterval(mcState.refreshInterval);
+            mcState.refreshInterval = null;
+        }
+        mcStopTxPolling();
+        // Re-render to show disconnected banner
+        mcRender();
+    });
+
+    try {
+        await connector.connect();
+    } catch (e) {
+        console.error('[MemeClash] Connection failed:', e);
+        // UI already showing, just re-render to reflect disconnected state
+        mcRender();
+    }
+}
+
+// Start on DOM ready
+document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
