@@ -2471,11 +2471,18 @@ img, .mc-team-avatar img {
 // =============================================================================
 
 // Contract ID
-const MEMECLASH_CID = '97edf7ec72b4223daa8d9a7c1f7235c9667896e7f1f9e04aaab5aa198c247478';
+// v9, the live deployment. This file said v9 in its header and its comments
+// while carrying the v8 contract and the v8 asset ids - the last call to
+// 97edf7ec... was at height 3,789,215, about 137 days before this was written,
+// against a chain head of 3,986,449, while d753ecb0... was called 16 hours ago.
+// Both report the same code hash, so the bundled shader is ABI-compatible with
+// the dead one: a Buy against it did not fail, it confirmed, and the BEAM went
+// into a treasury nobody has checkpointed since April.
+const MEMECLASH_CID = 'd753ecb032b59f95d83bda64d5ed67baecc78068428be0cfae44c4dc2e4b6282';
 
 // Asset IDs
-const MC_CHAD_AID = 187;
-const MC_GIGA_AID = 186;
+const MC_CHAD_AID = 190;   // v9 token; 187 was v8
+const MC_GIGA_AID = 191;   // v9 token; 186 was v8
 
 // State
 let mcState = {
