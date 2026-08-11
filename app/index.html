@@ -2455,7 +2455,22 @@ img, .mc-team-avatar img {
 }
 .mc-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    </style>
+    
+/* Stands in for the team art that used to be fetched from a public IPFS
+   gateway. Fills the same 100x100 box the image did. */
+.mc-team-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: #fff;
+    opacity: 0.92;
+}
+</style>
 </head>
 <body>
     <div id="memeclash-root"></div>
@@ -2839,7 +2854,10 @@ function mcRenderBattleVisual(r) {
         <div class="mc-battle">
             <div class="mc-team-card chad ${r && r.winner === 0 ? 'winner' : ''}">
                 <div class="mc-team-avatar chad">
-                    <img src="https://ipfs.io/ipfs/QmYMksnyN1Cb32jMFkQcjxao3i7XSPL1dWJuHrGXcTr5cx" alt="CHAD">
+                    <!-- avatar was fetched from ipfs.io on every render, telling a public
+                         gateway who is playing; the gateway was unreachable when
+                         checked, so it was leaking without even working -->
+                    <span class="mc-team-avatar-fallback">CHAD</span>
                 </div>
                 <div class="mc-team-name chad">$CHAD</div>
                 <div class="mc-team-treasury">
@@ -2862,7 +2880,10 @@ function mcRenderBattleVisual(r) {
 
             <div class="mc-team-card giga ${r && r.winner === 1 ? 'winner' : ''}">
                 <div class="mc-team-avatar giga">
-                    <img src="https://ipfs.io/ipfs/QmZrekbbMSqYNjbkyKM9Ar3k7f6RUW2zUmNv9cxGz8DZvJ" alt="GIGA">
+                    <!-- avatar was fetched from ipfs.io on every render, telling a public
+                         gateway who is playing; the gateway was unreachable when
+                         checked, so it was leaking without even working -->
+                    <span class="mc-team-avatar-fallback">GIGA</span>
                 </div>
                 <div class="mc-team-name giga">$GIGA</div>
                 <div class="mc-team-treasury">
@@ -3076,7 +3097,19 @@ async function mcFetchQuote() {
     if (swapEl2) swapEl2.outerHTML = mcRenderSwapSection();
 }
 
+let mcSwapInFlight = false;
+
+/**
+ * Buy team tokens.
+ *
+ * Guarded, because there was nothing stopping a second click. The button stays
+ * live across the await on mcTx, so an impatient double-click sent two
+ * purchases - two entry amounts of BEAM, two 5% fees, and two contract calls -
+ * for one intended trade. The airdrop dApp had the same shape and was fixed the
+ * same way; the flag is checked before any await so the two cannot interleave.
+ */
 async function mcExecuteSwap() {
+    if (mcSwapInFlight) return;
     const input = document.getElementById('mc-swap-amount');
     if (!input) return;
     const beamVal = input.value;
@@ -3096,7 +3129,16 @@ async function mcExecuteSwap() {
     );
 
     const prevVolume = mcState.contractState?.total_trade_volume || 0;
-    const res = await mcTx('trade_for_team', 'user', `team=${mcSwapTeam},beam_amount=${beamAmount}`);
+    mcSwapInFlight = true;
+    const swapBtn = document.getElementById('mc-swap-btn');
+    if (swapBtn) { swapBtn.disabled = true; swapBtn.dataset.label = swapBtn.textContent; swapBtn.textContent = 'Buying...'; }
+    let res;
+    try {
+        res = await mcTx('trade_for_team', 'user', `team=${mcSwapTeam},beam_amount=${beamAmount}`);
+    } finally {
+        mcSwapInFlight = false;
+        if (swapBtn) { swapBtn.disabled = false; swapBtn.textContent = swapBtn.dataset.label || 'Buy'; }
+    }
     if (res.error) {
         mcTxProgressError(res.error);
         return;
